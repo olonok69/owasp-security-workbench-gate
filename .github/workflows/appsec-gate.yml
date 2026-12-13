@@ -1,0 +1,80 @@
+name: appsec-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Lint and unit tests: offline, no scanners needed (parsers run on recorded output).
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra dev
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        run: uv run pytest -q
+
+  # The demo must block: recorded scans of examples/vulnerable_app breach on purpose.
+  demo-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - name: Demo must fail on the planted weaknesses (exit 1 is the expected result)
+        run: |
+          set +e
+          uv run appsec-gate --demo --out runs/demo
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "::error::Expected the demo gate to block (exit 1), got $code."
+            exit 1
+          fi
+          python - <<'PY'
+          import json, pathlib
+          payload = json.loads(next(pathlib.Path("runs/demo").glob("appsec-*.json")).read_text())
+          failed = {c["id"] for c in payload["compliance"] if c["status"] == "fail"}
+          expected = {"A01", "A03", "A05", "A07", "A08",
+                      "LLM01", "LLM03", "LLM05", "LLM06", "LLM07"}
+          assert failed == expected, sorted(failed ^ expected)
+          print("::notice::Demo gate blocked as designed:", ", ".join(sorted(failed)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-evidence
+          path: runs/
+
+  # The gate scans its own repository with live tools and must pass.
+  self-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - name: Install scanners (pinned, checksum-verified)
+        run: |
+          bash scripts/install-tools.sh "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Gate on this repository
+        run: uv run appsec-gate . --out runs/self
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: self-scan-evidence
+          path: runs/

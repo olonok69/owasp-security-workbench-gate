@@ -1,0 +1,101 @@
+# OWASP Top 10:2025. CWE lists copied from each category's "List of Mapped CWEs"
+# at https://top10.owasp.org/2025/ (retrieved 2026-12-13).
+set: owasp_top10_2025
+framework: OWASP Top 10 2025
+version: "2025"
+source: https://top10.owasp.org/2025/
+binding: standard
+controls:
+  - id: A01
+    ref: "A01:2025"
+    title: Broken Access Control
+    label: Users cannot act outside their intended permissions; state-changing and admin endpoints enforce authorization; no SSRF or path traversal.
+    evidence: {any_of: [opengrep, noir]}
+    match:
+      owasp: ["A01:2025"]
+      cwe: [22, 23, 36, 59, 61, 65, 200, 201, 219, 276, 281, 282, 283, 284, 285, 352, 359, 377, 379, 402, 424, 425, 441, 497, 538, 540, 548, 552, 566, 601, 615, 639, 668, 732, 749, 862, 863, 918, 922, 1275]
+    cheatsheets: [Authorization, Server_Side_Request_Forgery_Prevention, Insecure_Direct_Object_Reference_Prevention]
+  - id: A02
+    ref: "A02:2025"
+    title: Security Misconfiguration
+    label: No debug modes, default credentials, permissive CORS, XXE-enabled parsers or insecure cookie flags in shipped configuration.
+    evidence: {any_of: [opengrep]}
+    match:
+      owasp: ["A02:2025"]
+      cwe: [5, 11, 13, 15, 16, 260, 315, 489, 526, 547, 611, 614, 776, 942, 1004, 1174]
+    cheatsheets: [Infrastructure_as_Code_Security, XML_External_Entity_Prevention]
+  - id: A03
+    ref: "A03:2025"
+    title: Software Supply Chain Failures
+    label: Dependencies have no known vulnerabilities above tolerance and come from trustworthy, maintained, pinned sources.
+    evidence: {any_of: [osv]}
+    match:
+      owasp: ["A03:2025"]
+      # OWASP's page lists "CWE-447 Use of Obsolete Function"; that title is CWE-477, so both are kept.
+      cwe: [447, 477, 1035, 1104, 1329, 1357, 1395]
+      tags: [dependency]
+    cheatsheets: [Software_Supply_Chain_Security, Vulnerable_Dependency_Management]
+  - id: A04
+    ref: "A04:2025"
+    title: Cryptographic Failures
+    label: Strong, current algorithms and key handling; no weak hashes, hard-coded keys or unverified signatures.
+    evidence: {any_of: [opengrep]}
+    match:
+      owasp: ["A04:2025"]
+      cwe: [261, 296, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 334, 335, 336, 337, 338, 340, 342, 347, 523, 757, 759, 760, 780, 916, 1240, 1241]
+    cheatsheets: [Cryptographic_Storage, Transport_Layer_Security]
+  - id: A05
+    ref: "A05:2025"
+    title: Injection
+    label: Untrusted input never reaches an interpreter (SQL, shell, eval, templates, LDAP) without parameterisation or validation.
+    evidence: {any_of: [opengrep]}
+    match:
+      owasp: ["A05:2025"]
+      cwe: [20, 74, 76, 77, 78, 79, 80, 83, 86, 88, 89, 90, 91, 93, 94, 95, 96, 97, 98, 99, 103, 104, 112, 113, 114, 115, 116, 129, 159, 470, 493, 500, 564, 610, 643, 644, 917]
+    cheatsheets: [SQL_Injection_Prevention, OS_Command_Injection_Defense, Input_Validation]
+  - id: A06
+    ref: "A06:2025"
+    title: Insecure Design
+    label: Threat modelling, secure design patterns and abuse cases exist for the features in scope.
+    mode: manual
+    note: Design flaws are not visible to static scanners; review with the threat model. Code-level symptoms still show under the other categories.
+    match:
+      owasp: ["A06:2025"]
+      cwe: [73, 183, 256, 266, 269, 286, 311, 312, 313, 316, 362, 382, 419, 434, 436, 444, 451, 454, 472, 501, 522, 525, 539, 598, 602, 628, 642, 646, 653, 656, 657, 676, 693, 799, 807, 841, 1021, 1022, 1125]
+    cheatsheets: [Threat_Modeling, Secure_Product_Design]
+  - id: A07
+    ref: "A07:2025"
+    title: Authentication Failures
+    label: No hard-coded credentials, disabled certificate checks or weak session handling.
+    evidence: {any_of: [opengrep, gitleaks]}
+    match:
+      owasp: ["A07:2025"]
+      cwe: [258, 259, 287, 288, 289, 290, 291, 293, 294, 295, 297, 298, 299, 300, 302, 303, 304, 305, 306, 307, 308, 309, 346, 350, 384, 521, 613, 620, 640, 798, 940, 941, 1390, 1391, 1392, 1393]
+    cheatsheets: [Authentication, Session_Management, Secrets_Management]
+  - id: A08
+    ref: "A08:2025"
+    title: Software or Data Integrity Failures
+    label: No deserialisation of untrusted data and no code or artefacts loaded without an integrity check.
+    evidence: {any_of: [opengrep]}
+    match:
+      owasp: ["A08:2025"]
+      cwe: [345, 353, 426, 427, 494, 502, 506, 509, 565, 784, 829, 830, 915, 926]
+    cheatsheets: [Deserialization]
+  - id: A09
+    ref: "A09:2025"
+    title: Security Logging and Alerting Failures
+    label: Security-relevant events are logged without injection or sensitive data, and alerts exist for them.
+    evidence: {any_of: [opengrep]}
+    match:
+      owasp: ["A09:2025"]
+      cwe: [117, 221, 223, 532, 778]
+    cheatsheets: [Logging, Logging_Vocabulary]
+  - id: A10
+    ref: "A10:2025"
+    title: Mishandling of Exceptional Conditions
+    label: Errors are handled explicitly, fail closed, and do not leak internals.
+    evidence: {any_of: [opengrep]}
+    match:
+      owasp: ["A10:2025"]
+      cwe: [209, 215, 234, 235, 248, 252, 274, 280, 369, 390, 391, 394, 396, 397, 460, 476, 478, 484, 550, 636, 703, 754, 755, 756]
+    cheatsheets: [Error_Handling]

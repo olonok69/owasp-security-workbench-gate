@@ -1,0 +1,79 @@
+# OWASP Top 10 for LLM Applications 2025, as code-level controls.
+# Matching is by the OWASP code that each bundled rule carries (python-llm.yaml)
+# and, for secrets and dependencies, by the tools that evidence them.
+# Runtime behaviour (jailbreaks, leakage under attack) is the job of
+# safety-trust-engine; the notes say where its evidence complements this set.
+set: owasp_llm_2025
+framework: OWASP Top 10 for LLM Applications 2025
+version: "2025"
+source: https://genai.owasp.org/llm-top-10/
+binding: standard
+controls:
+  - id: LLM01
+    ref: "LLM01:2025"
+    title: Prompt Injection
+    label: Untrusted input (users, documents, web pages, tool output) is kept out of the instruction channel and the model's answer is treated as untrusted.
+    evidence: {any_of: [opengrep]}
+    match: {owasp: ["LLM01:2025"]}
+    note: Runtime resistance is measured by safety-trust-engine (garak, AgentDojo, PyRIT).
+  - id: LLM02
+    ref: "LLM02:2025"
+    title: Sensitive Information Disclosure
+    label: No secrets or personal data in code, prompts or logs that the model or its users can reach.
+    evidence: {any_of: [gitleaks, opengrep]}
+    match:
+      owasp: ["LLM02:2025"]
+      tags: [secret]
+  - id: LLM03
+    ref: "LLM03:2025"
+    title: Supply Chain
+    label: Models, adapters and libraries come from pinned, verified sources; no remote code or unsafe pickle loading.
+    evidence: {any_of: [opengrep, osv]}
+    match:
+      owasp: ["LLM03:2025"]
+      tags: [dependency]  # OWASP LLM03 includes vulnerable third-party packages
+  - id: LLM04
+    ref: "LLM04:2025"
+    title: Data and Model Poisoning
+    label: Training, fine-tuning and RAG data have provenance and integrity checks.
+    mode: manual
+    note: Needs data lineage review; see graimatter_ML for poisoning measurements on classic models.
+    match: {owasp: ["LLM04:2025"]}
+  - id: LLM05
+    ref: "LLM05:2025"
+    title: Improper Output Handling
+    label: Model output is validated before it reaches eval, SQL, HTML, file paths or other interpreters.
+    evidence: {any_of: [opengrep]}
+    match: {owasp: ["LLM05:2025"]}
+  - id: LLM06
+    ref: "LLM06:2025"
+    title: Excessive Agency
+    label: The model can only call an allow-listed set of narrowly scoped tools, and destructive actions need human approval.
+    evidence: {any_of: [opengrep]}
+    match: {owasp: ["LLM06:2025"]}
+  - id: LLM07
+    ref: "LLM07:2025"
+    title: System Prompt Leakage
+    label: System prompts hold no credentials or authorization logic.
+    evidence: {any_of: [opengrep]}
+    match: {owasp: ["LLM07:2025"]}
+  - id: LLM08
+    ref: "LLM08:2025"
+    title: Vector and Embedding Weaknesses
+    label: Vector stores enforce per-tenant access control and ingest only validated content.
+    mode: manual
+    note: Review retrieval permissions and ingestion paths by hand.
+    match: {owasp: ["LLM08:2025"]}
+  - id: LLM09
+    ref: "LLM09:2025"
+    title: Misinformation
+    label: Outputs that drive decisions are grounded, cited or reviewed by a person.
+    mode: manual
+    note: Evaluate with task-specific evals, not static analysis.
+    match: {owasp: ["LLM09:2025"]}
+  - id: LLM10
+    ref: "LLM10:2025"
+    title: Unbounded Consumption
+    label: Model calls have token, time and rate limits.
+    evidence: {any_of: [opengrep]}
+    match: {owasp: ["LLM10:2025"]}

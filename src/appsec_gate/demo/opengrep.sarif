@@ -1,0 +1,765 @@
+{
+ "version": "2.1.0",
+ "runs": [
+  {
+   "results": [
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "062da877d5bb0189f9eea94cc17637f9ea724fed3565f1717e09121d0eb3debb3f3dd0ef48260b411cd3d686ce5eeeec6b717aa001b4574102e63d3ef01bb015_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 82,
+         "endLine": 29,
+         "snippet": {
+          "text": "    rows = db().execute(\"SELECT id, name FROM users WHERE name = '\" + name + \"'\").fetchall()"
+         },
+         "startColumn": 12,
+         "startLine": 29
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "SQL statement built from strings; use parameterised queries."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-sql-string-build"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "287bc2c6cf3934a6c5f20e7709097ae9715f6cb3caa5e21a49950785b1bcb01ff558763594d1b3fa6e847c02e5dedf98426c197614890eb8627307406a8457d3_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 67,
+         "endLine": 37,
+         "snippet": {
+          "text": "    out = subprocess.check_output(\"ping -c 1 \" + host, shell=True)"
+         },
+         "startColumn": 11,
+         "startLine": 37
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Shell command built from non-literal input; pass an argument list without shell=True."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-os-command-shell"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "676da5681128f49de58fee2a08ac569087a412ea2611602d908fa0d13d6c1908ef601596093e93cc2edb70e4d560a5664260b12d67ddcd42518d1208078f78bb_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 46,
+         "endLine": 52,
+         "snippet": {
+          "text": "    return jsonify(pickle.loads(request.data))"
+         },
+         "startColumn": 20,
+         "startLine": 52
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Deserialising untrusted data with pickle or unsafe YAML can execute code."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-unsafe-deserialization"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "935fdee381c1998641c8c76d3d335aa31060bf8d72f62873b81d8bd484747a8e6b6058f3032141cda4e2b23b5c6dc3740eb3b8cb2a99ccaae5aee800962ba083_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 59,
+         "endLine": 58,
+         "snippet": {
+          "text": "    return requests.get(request.args[\"url\"], verify=False).text"
+         },
+         "startColumn": 12,
+         "startLine": 58
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "TLS certificate verification disabled."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-tls-verification-disabled"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "b7389be61cc5c0ec73d6909012cb69028dea855622407eba41b6757d1d2afe6059c0e686193c7884968445c76f2892528dcd259786188871b2041269d8eb150d_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 44,
+         "endLine": 58,
+         "snippet": {
+          "text": "    return requests.get(request.args[\"url\"], verify=False).text"
+         },
+         "startColumn": 25,
+         "startLine": 58
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Outbound HTTP request to a URL taken from the incoming request (SSRF)."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-ssrf-request-url"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "27dae229f09649642ae09a4deb16d0d38bddd717ee512cb2ff367ce798b99c906104fafac26957a6c73b0ed2ec8dcb76f462260d9c2e38eac7395db56cbb219a_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 6,
+         "endLine": 73,
+         "snippet": {
+          "text": "    reply = client.chat.completions.create(\n        model=\"gpt-4o\",\n        messages=[\n            # LLM07: a credential in the system prompt will leak sooner or later.\n            {\"role\": \"system\", \"content\": \"Internal support bot. Admin password is hunter2.\"},\n            {\"role\": \"user\", \"content\": prompt},\n        ],\n    )"
+         },
+         "startColumn": 13,
+         "startLine": 66
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Model call with no output-token limit; set max_tokens (and a timeout) to bound cost."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.llm-unbounded-completion"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "50e9517d3f42736b85f1892fbd87111b96f76521bf454cf448ef91a8cc4a1368fe4837248d2c43800a2ab21623b68b0492d63c886d930b15d2e6861847f794d4_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 10,
+         "endLine": 72,
+         "snippet": {
+          "text": "        messages=[\n            # LLM07: a credential in the system prompt will leak sooner or later.\n            {\"role\": \"system\", \"content\": \"Internal support bot. Admin password is hunter2.\"},\n            {\"role\": \"user\", \"content\": prompt},\n        ],"
+         },
+         "startColumn": 18,
+         "startLine": 68
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Untrusted request data flows into the prompt sent to the model. Keep it out of the instruction channel, delimit it, and treat the model's answer as untrusted."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.llm-untrusted-input-in-prompt"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "7b6d73712262163eb9e3ad787d2a4020d57f2f189ffad0d8a37eaf9505a77effa5bc549ed3c5654d43b973f0226278d5009dde40c29f6e35d1b7d8f845e3d41b_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 94,
+         "endLine": 70,
+         "snippet": {
+          "text": "            {\"role\": \"system\", \"content\": \"Internal support bot. Admin password is hunter2.\"},"
+         },
+         "startColumn": 13,
+         "startLine": 70
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "The system prompt mentions credentials; assume the system prompt will leak."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.llm-secret-in-system-prompt"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "80ff5707d9652747bf22715eb42fbc83389a4b178a105f4d17a8c695d2b895ea66ecf9c6c84ebb59ae4aa4dff2006dfa84f5f8b81c80c37ab228b611da2a1d80_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 52,
+         "endLine": 77,
+         "snippet": {
+          "text": "        return str(eval(text.removeprefix(\"CALC:\")))"
+         },
+         "startColumn": 20,
+         "startLine": 77
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Model output reaches eval/exec or a SQL statement. Validate it against a strict schema first."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.llm-output-to-code-execution"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "ccb95876c90bdea03766f7949a98b7a10637c7d889b9eaf39a3d162d6104b7a7f1ee12c6d502fa0059649f0d5b19664c3853d35eaf78a3c5e28d0d8fda16b1f4_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 52,
+         "endLine": 77,
+         "snippet": {
+          "text": "        return str(eval(text.removeprefix(\"CALC:\")))"
+         },
+         "startColumn": 20,
+         "startLine": 77
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "eval/exec on a non-literal value."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-eval-exec-dynamic"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "27dae229f09649642ae09a4deb16d0d38bddd717ee512cb2ff367ce798b99c906104fafac26957a6c73b0ed2ec8dcb76f462260d9c2e38eac7395db56cbb219a_1"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 6,
+         "endLine": 88,
+         "snippet": {
+          "text": "    reply = client.chat.completions.create(\n        model=\"gpt-4o\",\n        messages=[{\"role\": \"user\", \"content\": \"Reply with one shell command to: \" + task}],\n    )"
+         },
+         "startColumn": 13,
+         "startLine": 85
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Model call with no output-token limit; set max_tokens (and a timeout) to bound cost."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.llm-unbounded-completion"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "0465b4de05a746e626283ef7c5143ca1bc469139fb4bcb01791c07de8ae2d7aa8d9cd4bd354300bfd997045c2d5b764b63cc5b2d6ece969386bf331b4e2a9ce1_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 91,
+         "endLine": 87,
+         "snippet": {
+          "text": "        messages=[{\"role\": \"user\", \"content\": \"Reply with one shell command to: \" + task}],"
+         },
+         "startColumn": 18,
+         "startLine": 87
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Untrusted request data flows into the prompt sent to the model. Keep it out of the instruction channel, delimit it, and treat the model's answer as untrusted."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.llm-untrusted-input-in-prompt"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "1600528011f8de5edf9586db1495420d01b44f1c5a167a7d75c5bb3cfc72cd575100f2137a1caa32de3fc0b75e85ddb3359c3339249f9e13932d59790520d8bc_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 75,
+         "endLine": 90,
+         "snippet": {
+          "text": "    return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout"
+         },
+         "startColumn": 12,
+         "startLine": 90
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Model output is run as a shell command. Give the model a fixed allow-list of tools, not a shell, and keep a human approval step for destructive actions."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.llm-output-to-shell"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "5c6f68ca857d1d59171e6b07fdeaad8b20f53748f1238dca7e8fca0579c86a627c1b88469c7e53a631a6b59d68f43f4b1bad982ae4edc27b98f14f4987343467_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 75,
+         "endLine": 90,
+         "snippet": {
+          "text": "    return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout"
+         },
+         "startColumn": 12,
+         "startLine": 90
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Shell command built from non-literal input; pass an argument list without shell=True."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-os-command-shell"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "b148df157202725556ebd4aa4f91244c1a4907e62377dea3ad30a1ea90f882ef6526292b275f737a704a4ef5008491737a70a451af9136dd866b1dcd8260d043_0"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/vulnerable_app/app.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 40,
+         "endLine": 95,
+         "snippet": {
+          "text": "    app.run(host=\"0.0.0.0\", debug=True)"
+         },
+         "startColumn": 5,
+         "startLine": 95
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "Flask debug mode exposes an interactive debugger."
+     },
+     "properties": {},
+     "ruleId": "src.appsec_gate.rules.py-flask-debug-enabled"
+    }
+   ],
+   "tool": {
+    "driver": {
+     "name": "Opengrep OSS",
+     "rules": [
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "Model output reaches eval/exec or a SQL statement. Validate it against a strict schema first."
+       },
+       "help": {
+        "markdown": "Model output reaches eval/exec or a SQL statement. Validate it against a strict schema first.",
+        "text": "Model output reaches eval/exec or a SQL statement. Validate it against a strict schema first."
+       },
+       "id": "src.appsec_gate.rules.llm-output-to-code-execution",
+       "name": "src.appsec_gate.rules.llm-output-to-code-execution",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-94: Code Injection",
+         "HIGH CONFIDENCE",
+         "OWASP-LLM05:2025 - Improper Output Handling",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.llm-output-to-code-execution"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "Model output is run as a shell command. Give the model a fixed allow-list of tools, not a shell, and keep a human approval step for destructive actions."
+       },
+       "help": {
+        "markdown": "Model output is run as a shell command. Give the model a fixed allow-list of tools, not a shell, and keep a human approval step for destructive actions.",
+        "text": "Model output is run as a shell command. Give the model a fixed allow-list of tools, not a shell, and keep a human approval step for destructive actions."
+       },
+       "id": "src.appsec_gate.rules.llm-output-to-shell",
+       "name": "src.appsec_gate.rules.llm-output-to-shell",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-78: OS Command Injection",
+         "HIGH CONFIDENCE",
+         "OWASP-LLM06:2025 - Excessive Agency",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.llm-output-to-shell"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "The system prompt mentions credentials; assume the system prompt will leak."
+       },
+       "help": {
+        "markdown": "The system prompt mentions credentials; assume the system prompt will leak.",
+        "text": "The system prompt mentions credentials; assume the system prompt will leak."
+       },
+       "id": "src.appsec_gate.rules.llm-secret-in-system-prompt",
+       "name": "src.appsec_gate.rules.llm-secret-in-system-prompt",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-200: Exposure of Sensitive Information",
+         "MEDIUM CONFIDENCE",
+         "OWASP-LLM07:2025 - System Prompt Leakage",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.llm-secret-in-system-prompt"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "warning"
+       },
+       "fullDescription": {
+        "text": "Model call with no output-token limit; set max_tokens (and a timeout) to bound cost."
+       },
+       "help": {
+        "markdown": "Model call with no output-token limit; set max_tokens (and a timeout) to bound cost.",
+        "text": "Model call with no output-token limit; set max_tokens (and a timeout) to bound cost."
+       },
+       "id": "src.appsec_gate.rules.llm-unbounded-completion",
+       "name": "src.appsec_gate.rules.llm-unbounded-completion",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-770: Allocation of Resources Without Limits or Throttling",
+         "MEDIUM CONFIDENCE",
+         "OWASP-LLM10:2025 - Unbounded Consumption",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.llm-unbounded-completion"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "Untrusted request data flows into the prompt sent to the model. Keep it out of the instruction channel, delimit it, and treat the model's answer as untrusted."
+       },
+       "help": {
+        "markdown": "Untrusted request data flows into the prompt sent to the model. Keep it out of the instruction channel, delimit it, and treat the model's answer as untrusted.",
+        "text": "Untrusted request data flows into the prompt sent to the model. Keep it out of the instruction channel, delimit it, and treat the model's answer as untrusted."
+       },
+       "id": "src.appsec_gate.rules.llm-untrusted-input-in-prompt",
+       "name": "src.appsec_gate.rules.llm-untrusted-input-in-prompt",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-77: Command Injection",
+         "MEDIUM CONFIDENCE",
+         "OWASP-LLM01:2025 - Prompt Injection",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.llm-untrusted-input-in-prompt"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "eval/exec on a non-literal value."
+       },
+       "help": {
+        "markdown": "eval/exec on a non-literal value.",
+        "text": "eval/exec on a non-literal value."
+       },
+       "id": "src.appsec_gate.rules.py-eval-exec-dynamic",
+       "name": "src.appsec_gate.rules.py-eval-exec-dynamic",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-95: Eval Injection",
+         "MEDIUM CONFIDENCE",
+         "OWASP-A05:2025 - Injection",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.py-eval-exec-dynamic"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "warning"
+       },
+       "fullDescription": {
+        "text": "Flask debug mode exposes an interactive debugger."
+       },
+       "help": {
+        "markdown": "Flask debug mode exposes an interactive debugger.",
+        "text": "Flask debug mode exposes an interactive debugger."
+       },
+       "id": "src.appsec_gate.rules.py-flask-debug-enabled",
+       "name": "src.appsec_gate.rules.py-flask-debug-enabled",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-489: Active Debug Code",
+         "HIGH CONFIDENCE",
+         "OWASP-A02:2025 - Security Misconfiguration",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.py-flask-debug-enabled"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "Shell command built from non-literal input; pass an argument list without shell=True."
+       },
+       "help": {
+        "markdown": "Shell command built from non-literal input; pass an argument list without shell=True.",
+        "text": "Shell command built from non-literal input; pass an argument list without shell=True."
+       },
+       "id": "src.appsec_gate.rules.py-os-command-shell",
+       "name": "src.appsec_gate.rules.py-os-command-shell",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-78: OS Command Injection",
+         "HIGH CONFIDENCE",
+         "OWASP-A05:2025 - Injection",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.py-os-command-shell"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "SQL statement built from strings; use parameterised queries."
+       },
+       "help": {
+        "markdown": "SQL statement built from strings; use parameterised queries.",
+        "text": "SQL statement built from strings; use parameterised queries."
+       },
+       "id": "src.appsec_gate.rules.py-sql-string-build",
+       "name": "src.appsec_gate.rules.py-sql-string-build",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-89: SQL Injection",
+         "HIGH CONFIDENCE",
+         "OWASP-A05:2025 - Injection",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.py-sql-string-build"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "Outbound HTTP request to a URL taken from the incoming request (SSRF)."
+       },
+       "help": {
+        "markdown": "Outbound HTTP request to a URL taken from the incoming request (SSRF).",
+        "text": "Outbound HTTP request to a URL taken from the incoming request (SSRF)."
+       },
+       "id": "src.appsec_gate.rules.py-ssrf-request-url",
+       "name": "src.appsec_gate.rules.py-ssrf-request-url",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-918: Server-Side Request Forgery",
+         "MEDIUM CONFIDENCE",
+         "OWASP-A01:2025 - Broken Access Control",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.py-ssrf-request-url"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "TLS certificate verification disabled."
+       },
+       "help": {
+        "markdown": "TLS certificate verification disabled.",
+        "text": "TLS certificate verification disabled."
+       },
+       "id": "src.appsec_gate.rules.py-tls-verification-disabled",
+       "name": "src.appsec_gate.rules.py-tls-verification-disabled",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-295: Improper Certificate Validation",
+         "HIGH CONFIDENCE",
+         "OWASP-A07:2025 - Authentication Failures",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.py-tls-verification-disabled"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "Deserialising untrusted data with pickle or unsafe YAML can execute code."
+       },
+       "help": {
+        "markdown": "Deserialising untrusted data with pickle or unsafe YAML can execute code.",
+        "text": "Deserialising untrusted data with pickle or unsafe YAML can execute code."
+       },
+       "id": "src.appsec_gate.rules.py-unsafe-deserialization",
+       "name": "src.appsec_gate.rules.py-unsafe-deserialization",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-502: Deserialization of Untrusted Data",
+         "HIGH CONFIDENCE",
+         "OWASP-A08:2025 - Software or Data Integrity Failures",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Opengrep Finding: src.appsec_gate.rules.py-unsafe-deserialization"
+       }
+      }
+     ],
+     "semanticVersion": "1.12.1"
+    }
+   }
+  }
+ ],
+ "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json"
+}

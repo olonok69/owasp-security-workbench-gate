@@ -1,0 +1,198 @@
+{
+ "_comment": "Representative osv-scanner v2 JSON for examples/vulnerable_app/requirements.txt. Recorded offline (api.osv.dev unreachable), advisory ids from GitHub Advisory Database; regenerate with: osv-scanner scan source -r --format json examples/vulnerable_app",
+ "results": [
+  {
+   "source": {
+    "path": "examples/vulnerable_app/requirements.txt",
+    "type": "lockfile"
+   },
+   "packages": [
+    {
+     "package": {
+      "name": "flask",
+      "version": "0.12.2",
+      "ecosystem": "PyPI"
+     },
+     "vulnerabilities": [
+      {
+       "id": "GHSA-562c-5r94-xh97",
+       "aliases": [
+        "CVE-2018-1000656"
+       ],
+       "summary": "Flask denial of service via crafted JSON",
+       "database_specific": {
+        "severity": "HIGH"
+       }
+      },
+      {
+       "id": "GHSA-5wv5-4vpf-pj6m",
+       "aliases": [
+        "CVE-2019-1010083"
+       ],
+       "summary": "Flask denial of service via crafted JSON encoding",
+       "database_specific": {
+        "severity": "HIGH"
+       }
+      },
+      {
+       "id": "GHSA-m2qf-hxjv-5gpq",
+       "aliases": [
+        "CVE-2023-30861"
+       ],
+       "summary": "Flask session cookie may be cached and shared",
+       "database_specific": {
+        "severity": "HIGH"
+       }
+      }
+     ],
+     "groups": [
+      {
+       "ids": [
+        "GHSA-562c-5r94-xh97"
+       ],
+       "aliases": [
+        "GHSA-562c-5r94-xh97",
+        "CVE-2018-1000656"
+       ]
+      },
+      {
+       "ids": [
+        "GHSA-5wv5-4vpf-pj6m"
+       ],
+       "aliases": [
+        "GHSA-5wv5-4vpf-pj6m",
+        "CVE-2019-1010083"
+       ]
+      },
+      {
+       "ids": [
+        "GHSA-m2qf-hxjv-5gpq"
+       ],
+       "aliases": [
+        "GHSA-m2qf-hxjv-5gpq",
+        "CVE-2023-30861"
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "name": "requests",
+      "version": "2.19.1",
+      "ecosystem": "PyPI"
+     },
+     "vulnerabilities": [
+      {
+       "id": "GHSA-x84v-xcm2-53pg",
+       "aliases": [
+        "CVE-2018-18074"
+       ],
+       "summary": "Authorization header sent on HTTPS to HTTP redirect",
+       "database_specific": {
+        "severity": "HIGH"
+       }
+      },
+      {
+       "id": "GHSA-j8r2-6x86-q33q",
+       "aliases": [
+        "CVE-2023-32681"
+       ],
+       "summary": "Proxy-Authorization header leak on redirect",
+       "database_specific": {
+        "severity": "MODERATE"
+       }
+      },
+      {
+       "id": "GHSA-9wx4-h78v-vm56",
+       "aliases": [
+        "CVE-2024-35195"
+       ],
+       "summary": "Session verify=False persists across requests",
+       "database_specific": {
+        "severity": "MODERATE"
+       }
+      }
+     ],
+     "groups": [
+      {
+       "ids": [
+        "GHSA-x84v-xcm2-53pg"
+       ],
+       "aliases": [
+        "GHSA-x84v-xcm2-53pg",
+        "CVE-2018-18074"
+       ]
+      },
+      {
+       "ids": [
+        "GHSA-j8r2-6x86-q33q"
+       ],
+       "aliases": [
+        "GHSA-j8r2-6x86-q33q",
+        "CVE-2023-32681"
+       ]
+      },
+      {
+       "ids": [
+        "GHSA-9wx4-h78v-vm56"
+       ],
+       "aliases": [
+        "GHSA-9wx4-h78v-vm56",
+        "CVE-2024-35195"
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "name": "pyyaml",
+      "version": "5.3",
+      "ecosystem": "PyPI"
+     },
+     "vulnerabilities": [
+      {
+       "id": "GHSA-6757-jp84-gxfx",
+       "aliases": [
+        "CVE-2020-1747"
+       ],
+       "summary": "Arbitrary code execution via full_load",
+       "database_specific": {
+        "severity": "CRITICAL"
+       }
+      },
+      {
+       "id": "GHSA-8q59-q68h-6hv4",
+       "aliases": [
+        "CVE-2020-14343"
+       ],
+       "summary": "Arbitrary code execution via FullLoader",
+       "database_specific": {
+        "severity": "CRITICAL"
+       }
+      }
+     ],
+     "groups": [
+      {
+       "ids": [
+        "GHSA-6757-jp84-gxfx"
+       ],
+       "aliases": [
+        "GHSA-6757-jp84-gxfx",
+        "CVE-2020-1747"
+       ]
+      },
+      {
+       "ids": [
+        "GHSA-8q59-q68h-6hv4"
+       ],
+       "aliases": [
+        "GHSA-8q59-q68h-6hv4",
+        "CVE-2020-14343"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
