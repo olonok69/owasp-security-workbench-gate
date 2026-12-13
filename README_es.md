@@ -47,7 +47,7 @@ hallazgos nuevos), `--lenient`, `--catalog-dir`. Detalle en el
 | `pass` | Las herramientas que lo evidencian corrieron y sus hallazgos están dentro de tolerancia |
 | `fail` | Hallazgos por encima de tolerancia en alguna severidad |
 | `not_evidenced` | La herramienta que lo evidencia no corrió. Nunca sale como `pass`; hace fallar la ejecución salvo con `--lenient` |
-| `manual` | Ningún escáner puede verificarlo (A06, LLM04, LLM08, LLM09). Queda para revisión humana |
+| `manual` | Ningún escáner puede verificarlo (A06, LLM04, LLM08, LLM09, casi todo ASVS). Queda para revisión humana con su checklist. Un hallazgo por encima de la tolerancia lo convierte en `fail`: las herramientas pueden demostrar que un control falla, nunca que se cumple |
 
 ## Proveedores de seguridad
 
@@ -58,4 +58,16 @@ herramienta nueva es un adaptador, o nada si ya emite SARIF.
 ## Conjuntos de controles
 
 Cada conjunto es un YAML en [`src/appsec_gate/sets/`](src/appsec_gate/sets).
-Añadir ASVS, el Agentic Top 10 o un estándar interno es añadir un fichero.
+Añadir un estándar interno es añadir un fichero.
+
+| Conjunto | Controles | Mapeo |
+| --- | --- | --- |
+| `owasp_top10_2025` | A01–A10 | Lista de CWE que OWASP publica por categoría y código OWASP de las reglas |
+| `owasp_llm_2025` | LLM01–LLM10 | Códigos LLM de las reglas incluidas; secretos y dependencias por herramienta |
+| `owasp_agentic_2026` | ASI01–ASI10 | Todos manual, con los títulos de mitigación de cada entrada como checklist; las reglas LLM incluidas hacen fallar ASI01, ASI02, ASI04 y ASI05 cuando saltan |
+| `cwe_top25` | CWE Top 25 de MITRE (2025) | Su propio CWE. Automático solo donde una herramienta incluida lo reporta (10 de 25); memoria y CWE sin regla quedan manual |
+| `asvs_5_l1` / `asvs_5_l2` | ASVS 5.0.0, 70 / 253 requisitos (niveles acumulativos) | Todos manual; CWE del export v5.0.be que OWASP retiró. Generados con `scripts/build_asvs_sets.py` |
+
+OWASP quitó los CWE del texto de ASVS 5.0 y el export que conserva es grueso en algunos
+puntos (por ejemplo CWE-770 cae en V4.3.1, límites de GraphQL): un `fail` de ASVS señala el
+hallazgo, y hay que leer el hallazgo.

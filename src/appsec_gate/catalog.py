@@ -6,7 +6,9 @@ declares one set. Adding a set is adding a file; nothing in the code changes.
 A control says which tools can evidence it (``evidence.any_of`` /
 ``evidence.all_of``) and which findings fail it (``match``: CWE ids, OWASP
 codes, finding tags or rule ids). ``mode: manual`` marks controls no scanner
-can verify; they are reported as ``manual`` and never as ``pass``.
+can verify; they are reported as ``manual`` and never as ``pass``, but a tool
+finding over tolerance still fails them. ``checklist`` holds the review items a
+person or the LLM reviewer works through for a manual control.
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ class Control:
     tags: frozenset[str] = frozenset()
     rules: frozenset[str] = frozenset()
     cheatsheets: tuple[str, ...] = ()
+    checklist: tuple[str, ...] = ()
     binding: str = "standard"
     mode: str = "automated"  # automated | manual
     note: str = ""
@@ -115,6 +118,7 @@ def load_set(path: Path) -> ControlSet:
                 tags=frozenset(match.get("tags", ())),
                 rules=frozenset(match.get("rules", ())),
                 cheatsheets=tuple(raw.get("cheatsheets", ())),
+                checklist=tuple(raw.get("checklist", ())),
                 binding=raw.get("binding", binding),
                 mode=raw.get("mode", "automated"),
                 note=raw.get("note", ""),

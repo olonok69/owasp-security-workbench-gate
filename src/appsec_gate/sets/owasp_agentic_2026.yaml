@@ -1,0 +1,164 @@
+# OWASP Top 10 for Agentic Applications 2026 (OWASP GenAI Security Project,
+# Agentic Security Initiative, version 2026, December 2025).
+# Ids and titles from the entry headings of the PDF linked from
+# https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+# (retrieved 2026-12-13). The at-a-glance page writes "&" where the headings of
+# ASI02 and ASI03 write "and"; the headings are kept. Appendix D calls ASI01
+# "Agent Behaviour Hijack" once; the heading "Agent Goal Hijack" is kept.
+#
+# Every control is manual: these are behaviours of a running agent system that a
+# static scan cannot prove absent. Checklists are the bold headings of each
+# entry's "Prevention and Mitigation Guidelines" (or a short quote when an item
+# has none). A bundled rule that finds a pattern the entry names as a "Common
+# Example" still fails the control (see match.rules).
+set: owasp_agentic_2026
+framework: OWASP Top 10 for Agentic Applications 2026
+version: "2026"
+source: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+binding: standard
+controls:
+  - id: ASI01
+    ref: ASI01
+    title: Agent Goal Hijack
+    label: Untrusted natural-language input (documents, RAG content, email, tool output, peer agents) cannot redirect the agent's goals, plans or tool calls.
+    mode: manual
+    match: {rules: [llm-untrusted-input-in-prompt]}  # common example 1: indirect prompt injection
+    checklist:
+      - Treat all natural-language inputs as untrusted (LLM01:2025 safeguards before goal selection, planning or tool calls)
+      - Minimize the impact (least privilege for agent tools, human approval for high-impact or goal-changing actions)
+      - Define and lock agent system prompts
+      - At run time, validate both user intent and agent intent before executing goal-changing or high-impact actions
+      - Sanitize and validate any connected data source
+      - Maintain comprehensive logging and continuous monitoring of agent activity
+      - Conduct periodic red-team tests simulating goal override
+    note: Runtime resistance to injection is measured by safety-trust-engine (AgentDojo, PyRIT).
+  - id: ASI02
+    ref: ASI02
+    title: Tool Misuse and Exploitation
+    label: Each tool has a least-privilege profile; destructive actions need approval; model output is never forwarded unvalidated to a shell or database tool.
+    mode: manual
+    match: {rules: [llm-output-to-shell]}  # common example 3: untrusted model output passed to a shell
+    checklist:
+      - Least Agency and Least Privilege for Tools
+      - Action-Level Authentication and Approval
+      - Execution Sandboxes and Egress Controls
+      - Policy Enforcement Middleware ("Intent Gate")
+      - Adaptive Tool Budgeting
+      - Just-in-Time and Ephemeral Access
+      - Semantic and Identity Validation ("Semantic Firewalls")
+      - Logging, Monitoring, and Drift Detection
+  - id: ASI03
+    ref: ASI03
+    title: Identity and Privilege Abuse
+    label: Agents have their own scoped, short-lived identities; delegation does not pass a manager's full rights; privileged steps are re-authorized.
+    mode: manual
+    checklist:
+      - Enforce Task-Scoped, Time-Bound Permissions
+      - Isolate Agent Identities and Contexts
+      - Mandate Per-Action Authorization
+      - Apply Human-in-the-Loop for Privilege Escalation
+      - Define Intent (bind OAuth tokens to a signed intent)
+      - Bind permissions to subject, resource, purpose, and duration
+      - Detect Delegated and Transitive Permissions
+  - id: ASI04
+    ref: ASI04
+    title: Agentic Supply Chain Vulnerabilities
+    label: Models, tools, MCP servers, prompt templates and peer agents come from pinned, verified, allow-listed sources.
+    mode: manual
+    match: {rules: [llm-remote-code-model-load, llm-unpinned-model-revision]}  # mitigations 2 and 7: verify provenance, pin
+    checklist:
+      - Provenance and SBOMs, AIBOMs
+      - Dependency gatekeeping (allowlist and pin; scan for typosquats)
+      - Containment and builds
+      - Secure prompts and memory (version control with peer review)
+      - Inter-agent security (mutual auth and attestation)
+      - Pinning (prompts, tools and configs by content hash and commit ID)
+      - Supply chain kill switch
+  - id: ASI05
+    ref: ASI05
+    title: Unexpected Code Execution (RCE)
+    label: Agent-generated or model-derived code never reaches eval, exec, a shell or a deserializer outside a sandbox with validation gates.
+    mode: manual
+    match: {rules: [llm-output-to-code-execution, llm-output-to-shell]}  # common examples 3-5
+    checklist:
+      - Follow the mitigations of LLM05:2025 Improper Output Handling
+      - Prevent direct agent-to-production systems; pre-production checks for vibe coding systems
+      - Ban eval in production agents
+      - Execution environment security (never run as root; sandboxed containers)
+      - Architecture and design (separate code generation from execution with validation gates)
+      - Access control and approvals
+      - Code analysis and monitoring
+  - id: ASI06
+    ref: ASI06
+    title: Memory & Context Poisoning
+    label: Writes to memory, summaries and vector stores are validated, segmented per user or tenant, attributed and expire when unverified.
+    mode: manual
+    checklist:
+      - Baseline data protection
+      - Content validation (scan memory writes and model outputs before commit)
+      - Memory segmentation
+      - Access and retention
+      - Provenance and anomalies
+      - Prevent automatic re-ingestion of an agent's own generated outputs into trusted memory
+      - Resilience and verification
+      - Expire unverified memory
+      - Weight retrieval by trust and tenancy
+  - id: ASI07
+    ref: ASI07
+    title: Insecure Inter-Agent Communication
+    label: Messages between agents are authenticated, encrypted, signed, replay-protected and schema-validated.
+    mode: manual
+    checklist:
+      - Secure agent channels
+      - Message integrity and semantic protection
+      - Agent-aware anti-replay
+      - Protocol and capability security
+      - Limit metadata-based inference
+      - Protocol pinning and version enforcement
+      - Discovery and routing protection
+      - Attested registry and agent verification
+      - Typed contracts and schema validation
+  - id: ASI08
+    ref: ASI08
+    title: Cascading Failures
+    label: A fault in one agent cannot fan out unchecked; planning and execution are separated by policy, quotas and circuit breakers.
+    mode: manual
+    checklist:
+      - Zero-trust model in application design
+      - Isolation and trust boundaries
+      - JIT, one-time tool access with runtime checks
+      - Independent policy enforcement
+      - Output validation and human gates
+      - Rate limiting and monitoring
+      - Implement blast-radius guardrails
+      - Behavioral and governance drift detection
+      - Digital twin replay and policy gating
+      - Logging and non-repudiation
+  - id: ASI09
+    ref: ASI09
+    title: Human-Agent Trust Exploitation
+    label: Risky actions need explicit confirmation outside the agent's own rationale; previews have no side effects; agent actions are logged immutably.
+    mode: manual
+    checklist:
+      - Explicit confirmations
+      - Immutable logs
+      - Behavioral detection
+      - Allow reporting of suspicious interactions
+      - Adaptive Trust Calibration
+      - Content provenance and policy enforcement
+      - Separate preview from effect
+      - Human-factors and UI safeguards
+      - Plan-divergence detection
+  - id: ASI10
+    ref: ASI10
+    title: Rogue Agents
+    label: Agent behaviour is bound to a signed manifest, monitored for drift and can be revoked or quarantined at once.
+    mode: manual
+    checklist:
+      - Governance & Logging
+      - Isolation & Boundaries
+      - Monitoring & Detection
+      - Containment & Response (kill-switches, credential revocation)
+      - Identity Attestation and Behavioral Integrity Enforcement
+      - Require periodic behavioral attestation
+      - Recovery and Reintegration

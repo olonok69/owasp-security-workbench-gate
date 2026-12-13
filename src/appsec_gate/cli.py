@@ -149,9 +149,15 @@ def main(argv: list[str] | None = None) -> int:
     write_sarif(report, base.with_suffix(".sarif"))
 
     print("\nControls:")
+    quiet = 0  # manual controls with nothing found: listed in the report, not on the console
     for v in report.verdicts:
+        if v.status == "manual" and not v.findings:
+            quiet += 1
+            continue
         counts = ", ".join(f"{n} {s}" for s, n in v.counts.items()) or "-"
         print(f"  [{v.status:13}] {v.control.ref:12} {v.control.title[:40]:40} {counts}")
+    if quiet:
+        print(f"  ... {quiet} manual controls with no findings (checklist in the report)")
     by = {s: sum(1 for v in report.verdicts if v.status == s) for s in
           ("pass", "fail", "not_evidenced", "manual")}
     print(f"\n{len(report.verdicts)} controls: " + ", ".join(f"{n} {s}" for s, n in by.items()))

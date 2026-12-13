@@ -46,6 +46,7 @@ def to_dict(r: GateReport) -> dict:
                 "findings": [f.key for f in v.findings],
                 "baselined": [f.key for f in v.baselined],
                 "cheatsheets": list(v.control.cheatsheets),
+                "checklist": list(v.control.checklist),
                 "note": v.control.note,
             }
             for v in r.verdicts

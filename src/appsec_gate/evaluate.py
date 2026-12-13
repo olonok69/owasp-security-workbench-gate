@@ -4,7 +4,8 @@ Mirrors safety-trust-engine's report.build_report: a control passes only when
 the tools that evidence it ran and its findings stay within tolerance. A
 control whose tools did not run is ``not_evidenced`` -- never ``pass`` -- and,
 under the default strict policy, fails the run. ``manual`` controls are listed
-for a person to review and do not change the verdict.
+for a person to review; tools cannot prove them met, but a finding over
+tolerance proves them broken, so it turns them into ``fail``.
 """
 
 from __future__ import annotations
@@ -103,6 +104,9 @@ def evaluate(
             old = [f for f in hits if f.key in baseline_keys]
             if c.mode == "manual":
                 v = ControlVerdict(c, "manual", new, old)
+                v.breaches = _over_tolerance(v.counts, tolerances)
+                if v.breaches:
+                    v.status = "fail"
             elif not c.evidenced_by(ran):
                 v = ControlVerdict(c, "not_evidenced", new, old)
             else:

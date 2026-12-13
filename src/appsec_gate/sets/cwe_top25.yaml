@@ -1,0 +1,179 @@
+# MITRE CWE Top 25 Most Dangerous Software Weaknesses, 2025 edition.
+# Ranks, ids and names copied from https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html
+# (retrieved 2026-12-13). Each control matches its own CWE id only.
+# Automated controls are the ones a bundled tool reports (Opengrep rules in rules/,
+# Noir for CWE-862). The rest are manual: memory-safety weaknesses do not occur in
+# pure Python and need a native-code scanner; the others have no bundled rule yet.
+# Add a SARIF tool that reports them and a custom set (--catalog-dir) to automate them.
+set: cwe_top25
+framework: CWE Top 25 Most Dangerous Software Weaknesses
+version: "2025"
+source: https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html
+binding: standard
+controls:
+  - id: CWE-79
+    ref: "#1 CWE-79"
+    title: "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+    label: "No instance of CWE-79 (Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'))."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [79]}
+  - id: CWE-89
+    ref: "#2 CWE-89"
+    title: "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+    label: "No instance of CWE-89 (Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection'))."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [89]}
+  - id: CWE-352
+    ref: "#3 CWE-352"
+    title: "Cross-Site Request Forgery (CSRF)"
+    label: "No instance of CWE-352 (Cross-Site Request Forgery (CSRF))."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [352]}
+  - id: CWE-862
+    ref: "#4 CWE-862"
+    title: "Missing Authorization"
+    label: "No instance of CWE-862 (Missing Authorization)."
+    evidence: {any_of: [noir]}
+    match: {cwe: [862]}
+  - id: CWE-787
+    ref: "#5 CWE-787"
+    title: "Out-of-bounds Write"
+    label: "No instance of CWE-787 (Out-of-bounds Write)."
+    mode: manual
+    note: Memory-safety weakness; not reachable from pure Python. Review C/C++ extensions and native dependencies with a scanner that covers it.
+    match: {cwe: [787]}
+  - id: CWE-22
+    ref: "#6 CWE-22"
+    title: "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+    label: "No instance of CWE-22 (Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal'))."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [22]}
+  - id: CWE-416
+    ref: "#7 CWE-416"
+    title: "Use After Free"
+    label: "No instance of CWE-416 (Use After Free)."
+    mode: manual
+    note: Memory-safety weakness; not reachable from pure Python. Review C/C++ extensions and native dependencies with a scanner that covers it.
+    match: {cwe: [416]}
+  - id: CWE-125
+    ref: "#8 CWE-125"
+    title: "Out-of-bounds Read"
+    label: "No instance of CWE-125 (Out-of-bounds Read)."
+    mode: manual
+    note: Memory-safety weakness; not reachable from pure Python. Review C/C++ extensions and native dependencies with a scanner that covers it.
+    match: {cwe: [125]}
+  - id: CWE-78
+    ref: "#9 CWE-78"
+    title: "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+    label: "No instance of CWE-78 (Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection'))."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [78]}
+  - id: CWE-94
+    ref: "#10 CWE-94"
+    title: "Improper Control of Generation of Code ('Code Injection')"
+    label: "No instance of CWE-94 (Improper Control of Generation of Code ('Code Injection'))."
+    evidence: {any_of: [opengrep]}
+    note: CWE-95 (Eval Injection) is a child of CWE-94 and is matched too; the bundled eval rule reports CWE-95.
+    match: {cwe: [94, 95]}
+  - id: CWE-120
+    ref: "#11 CWE-120"
+    title: "Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')"
+    label: "No instance of CWE-120 (Buffer Copy without Checking Size of Input ('Classic Buffer Overflow'))."
+    mode: manual
+    note: Memory-safety weakness; not reachable from pure Python. Review C/C++ extensions and native dependencies with a scanner that covers it.
+    match: {cwe: [120]}
+  - id: CWE-434
+    ref: "#12 CWE-434"
+    title: "Unrestricted Upload of File with Dangerous Type"
+    label: "No instance of CWE-434 (Unrestricted Upload of File with Dangerous Type)."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [434]}
+  - id: CWE-476
+    ref: "#13 CWE-476"
+    title: "NULL Pointer Dereference"
+    label: "No instance of CWE-476 (NULL Pointer Dereference)."
+    mode: manual
+    note: Memory-safety weakness; not reachable from pure Python. Review C/C++ extensions and native dependencies with a scanner that covers it.
+    match: {cwe: [476]}
+  - id: CWE-121
+    ref: "#14 CWE-121"
+    title: "Stack-based Buffer Overflow"
+    label: "No instance of CWE-121 (Stack-based Buffer Overflow)."
+    mode: manual
+    note: Memory-safety weakness; not reachable from pure Python. Review C/C++ extensions and native dependencies with a scanner that covers it.
+    match: {cwe: [121]}
+  - id: CWE-502
+    ref: "#15 CWE-502"
+    title: "Deserialization of Untrusted Data"
+    label: "No instance of CWE-502 (Deserialization of Untrusted Data)."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [502]}
+  - id: CWE-122
+    ref: "#16 CWE-122"
+    title: "Heap-based Buffer Overflow"
+    label: "No instance of CWE-122 (Heap-based Buffer Overflow)."
+    mode: manual
+    note: Memory-safety weakness; not reachable from pure Python. Review C/C++ extensions and native dependencies with a scanner that covers it.
+    match: {cwe: [122]}
+  - id: CWE-863
+    ref: "#17 CWE-863"
+    title: "Incorrect Authorization"
+    label: "No instance of CWE-863 (Incorrect Authorization)."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [863]}
+  - id: CWE-20
+    ref: "#18 CWE-20"
+    title: "Improper Input Validation"
+    label: "No instance of CWE-20 (Improper Input Validation)."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [20]}
+  - id: CWE-284
+    ref: "#19 CWE-284"
+    title: "Improper Access Control"
+    label: "No instance of CWE-284 (Improper Access Control)."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [284]}
+  - id: CWE-200
+    ref: "#20 CWE-200"
+    title: "Exposure of Sensitive Information to an Unauthorized Actor"
+    label: "No instance of CWE-200 (Exposure of Sensitive Information to an Unauthorized Actor)."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [200]}
+  - id: CWE-306
+    ref: "#21 CWE-306"
+    title: "Missing Authentication for Critical Function"
+    label: "No instance of CWE-306 (Missing Authentication for Critical Function)."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [306]}
+  - id: CWE-918
+    ref: "#22 CWE-918"
+    title: "Server-Side Request Forgery (SSRF)"
+    label: "No instance of CWE-918 (Server-Side Request Forgery (SSRF))."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [918]}
+  - id: CWE-77
+    ref: "#23 CWE-77"
+    title: "Improper Neutralization of Special Elements used in a Command ('Command Injection')"
+    label: "No instance of CWE-77 (Improper Neutralization of Special Elements used in a Command ('Command Injection'))."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [77]}
+  - id: CWE-639
+    ref: "#24 CWE-639"
+    title: "Authorization Bypass Through User-Controlled Key"
+    label: "No instance of CWE-639 (Authorization Bypass Through User-Controlled Key)."
+    mode: manual
+    note: No bundled rule reports this CWE. Review by hand, or add a SARIF tool that does and evidence it in a custom set.
+    match: {cwe: [639]}
+  - id: CWE-770
+    ref: "#25 CWE-770"
+    title: "Allocation of Resources Without Limits or Throttling"
+    label: "No instance of CWE-770 (Allocation of Resources Without Limits or Throttling)."
+    evidence: {any_of: [opengrep]}
+    match: {cwe: [770]}
