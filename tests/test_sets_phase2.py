@@ -97,3 +97,12 @@ def test_asvs_builder_renumbers_cwe_and_filters_levels():
     assert [c["id"] for c in l1["controls"]] == ["V1.2.4"]
     assert l1["controls"][0]["match"] == {"cwe": [89]}
     assert len(b.build(reqs, cwes, 2)["controls"]) == 2
+
+
+def test_skill_references_match_the_catalogue():
+    """The /sec-review skill ships a copy of the sets; it must not drift from the gate's."""
+    skill = ROOT / ".claude" / "skills" / "sec-review" / "references" / "sets"
+    src = ROOT / "src" / "appsec_gate" / "sets"
+    assert sorted(p.name for p in skill.glob("*.yaml")) == sorted(p.name for p in src.glob("*.yaml"))
+    for p in src.glob("*.yaml"):
+        assert (skill / p.name).read_bytes() == p.read_bytes(), f"re-copy {p.name}"

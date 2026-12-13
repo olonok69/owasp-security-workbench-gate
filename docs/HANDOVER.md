@@ -141,6 +141,21 @@ Then trim unused `rules` from the SARIF drivers (keeps fixtures small) and drop 
 
 ### Phase 3: skills (start with Claude Code)
 
+**Order changed on 2026-12-13 (Juan): phase 3 runs before phase 2 items 2-5.** The skills need only the
+sets and `security-compliance.yaml`, which exist. Do them one at a time, each tested before the next:
+`/sec-review` first, then `/compliance-review`, then `/assurance-review`. Cheat sheets, the LLM reviewer
+and the UI come back afterwards.
+
+**`/sec-review`: done (2026-12-13)**, `.claude/skills/sec-review/` (SKILL.md + `references/sets/`, a copy
+of the catalogue kept in step by `tests/test_sets_phase2.py::test_skill_references_match_the_catalogue`;
+re-copy after any set change). Tested RED/GREEN with subagents: without it, the review skipped the tool check,
+gave endpoints instead of `file:line` and read "nothing found" as a pass. With it: mode check, one row and status
+per control, "Not verified" list, no `pass` outside tool mode. Not yet installed in document-parser-lambda
+(it has no `.claude/` there; skills live in `.cursor/skills/`, frontmatter `name`/`description` only). Its
+outbound gate has five checks plus "Document + sanitise"; `/assurance-review` slots before sanitise-diff and
+must also be added to `data/changes/WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5 (Juan's call). Next:
+`/compliance-review`.
+
 Write them in `.claude/skills/<name>/SKILL.md` **here** (reference copies, tested against
 `examples/vulnerable_app`), then install them in the ILS Lambda repo. Skill frontmatter: `name`,
 `description` (when to use it, one sentence). Keep each SKILL.md short and put catalogues in `references/`.
