@@ -3,6 +3,49 @@
 For the next Claude Code session working in this repository (WSL, `/mnt/d/repos3/owasp-security-workbench-gate`).
 Written 2026-12-13. Read it fully before changing anything; it is the only context you get.
 
+## 0. Start here (state on 2026-12-13, end of session 2)
+
+Done and committed (Juan pushes):
+- Phase 1: the gate (`appsec-gate`), 4 adapters + generic SARIF, demo, CI.
+- Phase 2 item 1: sets `owasp_agentic_2026`, `cwe_top25`, `asvs_5_l1`, `asvs_5_l2`; `checklist:` field;
+  `manual` + findings over tolerance = `fail`. See §4 Phase 2.
+- Phase 3, first skill: `/sec-review` in `.claude/skills/sec-review/` (version 2026-12-13.3), tested
+  read mode and tool mode. See §4 Phase 3.
+- Scanners installed in `~/.local/bin` (run `export PATH="$HOME/.local/bin:$PATH"`). Live self-scan
+  passes (16 pass, 4 manual); live demo scan fails exactly `EXPECTED_FAIL`; `uv run pytest -q` 39 passed.
+
+Order agreed with Juan: phase 3 (skills) before phase 2 items 2-5.
+
+**Next task: `/compliance-review`.** Method (the one used for `/sec-review`, from the
+superpowers:writing-skills skill):
+1. Read `olonok69/safety-trust-engine` `src/safety_engine/compliance.py` and
+   `docs/REGULATORY_RESEARCH.md`, and `olonok69/graimatter_ML` `demo/compliance_gate/controls.py`
+   (GitHub; use a subagent so the file dumps stay out of the main context). Reuse only what is cited
+   there; anything new needs the primary text, a retrieval date and its `binding`
+   (statute / guidance / supervisory). Effective dates move: check them.
+2. RED: run a subagent on "is examples/vulnerable_app compliant with GDPR / EU AI Act / UK / US
+   rules?" without the skill; record what it gets wrong.
+3. Write `.claude/skills/compliance-review/SKILL.md` (frontmatter `name`, `trigger`, `version`,
+   `description` starting with what it does + "Use when ...") and `references/` with the regulatory
+   controls in YAML (same shape as the sets: id, ref, title, label, binding, checklist, match).
+   It reads the `compliance` section of `security-compliance.yaml` (spec in §4 Phase 3), states
+   "not legal advice", cites `st-*.json` from safety-trust-engine for robustness controls if present,
+   never reports `pass` for what it cannot evidence, and gives the same report shape as `/sec-review`
+   (control, status, findings `file:line`, remediation, "Not verified" list).
+4. GREEN: same scenario with the skill; close the gaps; re-test on a second scenario.
+5. Add a drift test if references copy anything from the gate; `ruff` + `pytest`; update this file
+   and both READMEs; ask Juan before committing (author Juan Huertas, no AI attribution).
+
+Then: `/assurance-review` (runs `/sec-review` + `/compliance-review`, one verdict; NOT `/aml-review`),
+then install in `document-parser-lambda` (see §4 Phase 3b and the notes under Phase 3 about its
+`.cursor/skills` format and outbound gate), then publish to the six flavours of
+`vibe_coding_ml_engineer` (Claude files there live under `claude_code/ejemplos/`), then phase 2
+items 2-5 (cheat sheets, LLM reviewer, workbench UI, code scanning / ZAP).
+
+Open items: LLM02 gap (system-prompt credential rule tagged LLM07 only; fixing it changes
+`EXPECTED_FAIL`, the `demo-gate` job and fixtures); unverified "LLM Top 10 for 2026" on
+genai.owasp.org; Claude Desktop access request is Juan's to approve in the Desktop app.
+
 ## 1. Goal
 
 Build an **open, configurable application-security gate**, focused by selectable control sets
@@ -63,7 +106,7 @@ flavour in `vibe_coding_ml_engineer`.
 
 ```bash
 uv sync --extra dev
-uv run pytest -q                    # 38 tests
+uv run pytest -q                    # 39 tests
 uv run appsec-gate --demo           # recorded scans of examples/vulnerable_app, exits 1: 10/20 controls fail
 scripts/install-tools.sh            # opengrep 1.12.1, noir 1.6.0, gitleaks 8.28.0, osv-scanner 2.2.4 (sha256-pinned)
 uv run appsec-gate .                # live self-scan with security-compliance.yaml; must pass
