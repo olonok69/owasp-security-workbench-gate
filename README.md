@@ -133,6 +133,7 @@ Both are read-only and propose fixes; neither reports `pass` for what it cannot 
 
 | Skill | Reads | Does |
 | --- | --- | --- |
+| `/assurance-review` | `security` + `compliance` + `.security/decisions.yaml` | Runs the two below on one target (one gate run) and gives a single GO / NO-GO: NO-GO while any control fails without a valid recorded decision. A GO always lists what was accepted, overridden and not verified |
 | `/sec-review` | `security` | Runs the gate if it and a scanner are installed (tool mode), else reviews the code control by control (read mode, never `pass`). One row per control, findings as `file:line` |
 | `/compliance-review` | `compliance` | Code-level evidence for regulatory controls in nine packs (EU AI Act, GDPR, DORA, UK GDPR, UK AI Cyber Code, FCA PS21/3, NIST AI RMF, NIST SSDF, SR 26-02), each cited to its primary text with a retrieval date and a `binding` (statute / guidance / supervisory). Not legal advice. `pass` only from a safety-trust-engine `st-*.json` |
 
@@ -145,6 +146,16 @@ compliance:
   # Applicability. legal classifications (high_risk, gpai_systemic, eu_financial_entity,
   # uk_fca_firm, us_banking_org) are never inferred.
   profile: {ai_system: true, high_risk: false, uk_fca_firm: true, interacts_with_people: true}
+```
+
+Recorded decisions for `/assurance-review` are written by a person in `.security/decisions.yaml`
+(an `accept` keeps the control `fail (accepted)` but unblocks; an `override` sets it to `pass` or
+`not_applicable`; both need an owner, a reason and an expiry, and are always listed):
+
+```yaml
+decisions:
+  - {control: A08, scope: src/session.py:52, decision: accept, reason: "Internal only; replace in Q1",
+     owner: Security lead, date: 2026-12-01, expires: 2027-03-01}
 ```
 
 ## CI

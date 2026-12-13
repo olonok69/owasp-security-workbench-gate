@@ -80,6 +80,7 @@ evidenciar. Leen el mismo `security-compliance.yaml` que el gate.
 
 | Skill | Lee | Hace |
 | --- | --- | --- |
+| `/assurance-review` | `security` + `compliance` + `.security/decisions.yaml` | Ejecuta las dos de abajo sobre el mismo objetivo (una sola ejecución del gate) y da un único GO / NO-GO: NO-GO mientras algún control falle sin una decisión registrada válida. Un GO siempre lista lo aceptado, lo anulado (override) y lo no verificado |
 | `/sec-review` | `security` | Ejecuta el gate si están instalados el gate y algún escáner (modo herramientas); si no, revisa el código control a control (modo lectura, nunca `pass`). Una fila por control, hallazgos como `fichero:línea` |
 | `/compliance-review` | `compliance` | Evidencia en el código de controles regulatorios en nueve paquetes (EU AI Act, RGPD, DORA, UK GDPR, UK AI Cyber Code, FCA PS21/3, NIST AI RMF, NIST SSDF, SR 26-02), cada uno citado a su texto primario con fecha de consulta y `binding` (statute / guidance / supervisory). No es asesoramiento jurídico. `pass` solo desde un `st-*.json` de safety-trust-engine |
 
@@ -92,4 +93,14 @@ compliance:
   # Aplicabilidad. las clasificaciones legales (high_risk, gpai_systemic, eu_financial_entity,
   # uk_fca_firm, us_banking_org) nunca se infieren.
   profile: {ai_system: true, high_risk: false, uk_fca_firm: true, interacts_with_people: true}
+```
+
+Las decisiones que lee `/assurance-review` las escribe una persona en `.security/decisions.yaml`
+(`accept` deja el control en `fail (accepted)` pero deja de bloquear; `override` lo pone en `pass`
+o `not_applicable`; las dos necesitan responsable, motivo y caducidad, y siempre se listan):
+
+```yaml
+decisions:
+  - {control: A08, scope: src/session.py:52, decision: accept, reason: "Solo interno; sustituir en Q1",
+     owner: Responsable de seguridad, date: 2026-12-01, expires: 2027-03-01}
 ```

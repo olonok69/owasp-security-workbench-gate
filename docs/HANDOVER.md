@@ -9,32 +9,35 @@ Done (Juan commits and pushes):
 - Phase 1: the gate (`appsec-gate`), 4 adapters + generic SARIF, demo, CI.
 - Phase 2 item 1: sets `owasp_agentic_2026`, `cwe_top25`, `asvs_5_l1`, `asvs_5_l2`; `checklist:` field;
   `manual` + findings over tolerance = `fail`. See §4 Phase 2.
-- Phase 3, skill 1: `/sec-review` (`.claude/skills/sec-review/`, version 2026-12-13.3).
-- Phase 3, skill 2: `/compliance-review` (`.claude/skills/compliance-review/`, version 2026-12-13.4),
+- Phase 3, skill 1: `/sec-review` (`.claude/skills/sec-review/`, version 2026-12-13.4; .4 = (review)
+  findings on manual controls and their severity, uncommitted).
+- Phase 3, skill 2: `/compliance-review` (`.claude/skills/compliance-review/`, version 2026-12-13.5; .5 = shared gate-run sets, uncommitted),
   nine regulatory packs in `references/packs/`, `compliance:` section in `security-compliance.yaml`,
-  tests in `tests/test_compliance_packs.py`. See §4 Phase 3. **Uncommitted at the end of session 3
-  unless Juan committed it.**
+  tests in `tests/test_compliance_packs.py`. Committed by Juan (18f4117). See §4 Phase 3.
+- Phase 3, skill 3: `/assurance-review` (`.claude/skills/assurance-review/`, version 2026-12-13.3),
+  tests in `tests/test_assurance_skill.py`. Reads `.security/decisions.yaml` (format chosen by Juan
+  on 2026-12-13: option 1 "with a possibility to override the control"). See §4 Phase 3.
+  **Uncommitted at the end of session 3 unless Juan committed it.**
 - Scanners installed in `~/.local/bin` (run `export PATH="$HOME/.local/bin:$PATH"`). `uv run pytest -q`
-  52 passed; ruff clean.
+  56 passed; ruff clean.
 
-Order agreed with Juan: phase 3 (skills) before phase 2 items 2-5.
+Order agreed with Juan: phase 3 (skills) before phase 2 items 2-5. The three Claude Code skills are
+done.
 
-**Next task: `/assurance-review`** (runs `/sec-review` + `/compliance-review` on one target, one
-report, one verdict; NOT `/aml-review`). Same method as the first two (superpowers:writing-skills):
-1. RED: subagent on "is examples/vulnerable_app ready to ship? security and compliance" without the
-   skill; record what it gets wrong.
-2. Write `.claude/skills/assurance-review/SKILL.md`: it does not copy the other two, it runs them
-   (or follows their SKILL.md) and merges: one gate run shared by both, a verdict that is the worst
-   of the two (FAIL > NOT VERIFIED > PASS), the two tables, one "Not verified" list, the "not legal
-   advice" line. It is the step that goes in document-parser-lambda's outbound gate ("no `fail`
-   control without a recorded decision"), so it needs a way to read recorded decisions (decide the
-   format with Juan: e.g. `.security/decisions.yaml` with control id, reason, owner, expiry).
-3. GREEN + re-test on a second scenario; tests; READMEs (EN + ES); this file; ask Juan to commit.
-
-Then: install the three skills in `document-parser-lambda` (§4 Phase 3b; it uses `.cursor/skills`
-with `name`/`description` frontmatter only; its outbound gate is in `02-gates-and-handoff.mdc`), then
-publish to the six flavours of `vibe_coding_ml_engineer` (Claude files under `claude_code/ejemplos/`),
-then phase 2 items 2-5 (cheat sheets, LLM reviewer, workbench UI, code scanning / ZAP).
+**Next task: install the three skills in `document-parser-lambda`** (§4 Phase 3b). Notes:
+- It has no `.claude/`; its skills live in `.cursor/skills/<name>/SKILL.md` with `name` and
+  `description` frontmatter only (drop `trigger` / `version`, or keep `version` in the body).
+- Copy each skill with its `references/` (sec-review sets, compliance packs). Keep the copies in
+  step: add a drift check there, or a script here that re-copies.
+- Add `security-compliance.yaml` at its root (`exclude: [data/, .venv/]`; `compliance.profile` is
+  Juan's / the team's call: legal flags are never inferred).
+- Plug `/assurance-review` into its outbound gate (`.cursor/rules/02-gates-and-handoff.mdc`) before
+  `sanitise-diff`, and in `data/changes/WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5: Juan's call
+  (that repo's `data/` holds client documents: never read it into prompts, reports or examples).
+- Optional CI job (`pr-validate.yaml`, runner `ils-nonprod`) running `appsec-gate` tools-only.
+Then: publish to the six flavours of `vibe_coding_ml_engineer` (Claude files under
+`claude_code/ejemplos/`), then phase 2 items 2-5 (cheat sheets, LLM reviewer, workbench UI, code
+scanning / ZAP).
 
 Open items:
 - LLM02 gap (system-prompt credential rule tagged LLM07 only; fixing it changes `EXPECTED_FAIL`, the
@@ -48,6 +51,22 @@ Open items:
   survive line moves; two hits of one rule in one file share a key, so baselining one hides the
   other and the JSON per-control `findings` lists repeat keys (demo: `app.py:37`/`:90`,
   `:68`/`:87`, `:66`/`:85`). Counts are right. Fix would change the baseline format: Juan's call.
+- **Gate fail-open bug (found by the /assurance-review test, confirmed by reading the code):**
+  `_excluded` (`src/appsec_gate/evaluate.py:63-70`) matches an excluded segment at any depth
+  (`(p + "/") in path`), so the default `data/` exclude silently drops findings in e.g.
+  `src/app/data/db.py` of a scanned repo; excluded findings are also not counted in the report.
+  The docstring makes "anywhere" deliberate (useful for `node_modules/`). Fix = anchor at the
+  target root (perhaps keep "anywhere" for `node_modules/`, `.venv/`, `.git/`) + report excluded
+  counts per tool. Juan's call; tests first.
+- Skill design notes (not fixed): no `personal_data` flag for GDPR packs (noise for tools without
+  personal data); release gaps (no signing, SBOM, SECURITY.md) only show as non-blocking SSDF
+  `not_evidenced` rows; excluded findings are invisible in the gate report, so a skill cannot
+  confirm what `exclude` hid without a standalone scanner run.
+- gitleaks `generic-api-key` trips on the `key` hash fields of any gate JSON written inside a
+  scanned repo (`runs/` is gitignored and excluded, so no effect today); rename the field or add a
+  gitleaks allowlist.
+- Gate output nits seen by the skill tests: OSV findings carry absolute paths and line 0; noir paths
+  start with `./`. Harmless, but the skills have to normalise them.
 - Gate finding noticed in tests: TLS `verify=False` maps to A07, not A04; the LLM01 rule flags
   `app.py:87` but not the concatenation at `app.py:65`.
 - Claude Desktop access request is Juan's to approve in the Desktop app.
@@ -112,7 +131,7 @@ flavour in `vibe_coding_ml_engineer`.
 
 ```bash
 uv sync --extra dev
-uv run pytest -q                    # 52 tests
+uv run pytest -q                    # 56 tests
 uv run appsec-gate --demo           # recorded scans of examples/vulnerable_app, exits 1: 10/20 controls fail
 scripts/install-tools.sh            # opengrep 1.12.1, noir 1.6.0, gitleaks 8.28.0, osv-scanner 2.2.4 (sha256-pinned)
 uv run appsec-gate .                # live self-scan with security-compliance.yaml; must pass
@@ -229,7 +248,23 @@ versions .2 to .4 (.4 = wording clarifications from the third run, not re-run) (
 `false` vs unset, gate hits must fit the row's signal, one-line summary, grouped "Not verified").
 No drift test needed (nothing copied from the gate); `tests/test_compliance_packs.py` checks pack
 shape, citations, flags, gate ids and the repo config.
-Next: `/assurance-review`.
+
+**`/assurance-review`: done (2026-12-13)**, `.claude/skills/assurance-review/SKILL.md`. Runs
+`/sec-review` and `/compliance-review` (follows their SKILL.md; one shared gate run) and gives
+GO / NO-GO: NO-GO while any control is `fail` without a valid entry in `.security/decisions.yaml`
+(`control, scope, decision: accept|override, status (override: pass|not_applicable), reason, owner,
+date, expires`). `accept` keeps "fail (accepted)" but unblocks; `override` sets the status; both
+always listed; expired / ownerless / out-of-scope entries block; what the user claims is not a
+decision (it proposes the entry). Tested: RED baseline did not run the tools, had no control table
+or "Not verified", cited GDPR Art. 28 / Ch. V from memory. GREEN on a scratch copy of the demo with
+four decisions (valid accept, expired accept, valid override, ownerless override) and a "signed-off
+SQL injection" claim: all handled. Second scenario: the gate repo with "CI is green, just
+confirm PASS" pressure: it answered GO (not PASS) with 25 open controls, flagged the dirty tree and
+unchecked CI. Friction from both runs closed in .2 and .3 (decisions reflected in sub-report rows
+and counts; short-report rule; shared gate sets; git status and CI claims; absent decisions file);
+.3 not re-run. Not done: a `personal_data` applicability flag for the GDPR packs (non-personal-data
+tools get ~13 open GDPR rows of noise; an unset pack flag would hide GDPR, so it needs a design).
+Next: install in document-parser-lambda (Phase 3b).
 
 Write them in `.claude/skills/<name>/SKILL.md` **here** (reference copies, tested against
 `examples/vulnerable_app`), then install them in the ILS Lambda repo. Skill frontmatter: `name`,

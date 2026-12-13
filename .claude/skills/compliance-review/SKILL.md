@@ -1,7 +1,7 @@
 ---
 name: compliance-review
 trigger: /compliance-review
-version: 2026-12-13.4
+version: 2026-12-13.5
 description: >-
   Read-only review of code-level evidence for regulatory obligations (EU AI Act, GDPR, DORA,
   UK GDPR, UK AI Cyber Code, FCA PS21/3, NIST AI RMF, NIST SSDF, SR 26-02), control by control.
@@ -61,7 +61,8 @@ ls runs/st-*.json st-*.json 2>/dev/null; command -v appsec-gate opengrep noir gi
   `compliance[]` entry with the same `regulation` and `ref` and use its `status`. Cite the file.
 - Security controls (`gate`): use the /sec-review or gate result from this session if there is
   one. Else, if the gate and at least one scanner are present, run
-  `appsec-gate <target> --sets owasp_top10_2025,owasp_llm_2025 --out "$(mktemp -d)"` and read the JSON.
+  `appsec-gate <target> --sets owasp_top10_2025,owasp_llm_2025 --out "$(mktemp -d)"` (plus the
+  config's `security.sets`) and read the JSON.
   Else read the code at the model and personal-data paths for those weaknesses. A failing gate
   control counts for a row only if one of its findings fits that row's `signals.fail`; it is
   one finding ("gate A05 fail: `app.py:29`, `app.py:37`"); do not re-list every security

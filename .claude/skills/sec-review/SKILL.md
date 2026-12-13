@@ -1,7 +1,7 @@
 ---
 name: sec-review
 trigger: /sec-review
-version: 2026-12-13.3
+version: 2026-12-13.4
 description: >-
   Read-only security review tied to OWASP / ASVS / CWE / agentic control sets. Use when asked
   for a security review or "is this safe to ship" on a repo, folder or diff, before a commit
@@ -45,7 +45,10 @@ command -v appsec-gate opengrep noir gitleaks osv-scanner; uv run appsec-gate --
 In tool mode, still read the code at each finding to confirm it and write the fix.
 If reading shows a weakness the gate did not report (or mapped to another control), add it to
 that control as a finding marked "(review)". It counts against the tolerance, so it can turn a
-gate `pass` into `fail`; review never turns `fail` into `pass`.
+gate `pass` (or `manual`) into `fail`; under tolerance the status stays and the finding is listed
+in the row. Review never turns `fail` into `pass`. Severity of a (review) finding: the severity a
+bundled rule gives the same CWE if there is one; else high if reachable from untrusted input,
+medium for missing hardening, low for hygiene.
 
 ## 3. Read mode
 
