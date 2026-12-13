@@ -1,0 +1,70 @@
+# UK Code of Practice for the Cyber Security of AI (DSIT, published 31 January 2025),
+# voluntary ("Shall: Indicates a requirement for the voluntary Code").
+# Primary text: https://www.gov.uk/government/publications/ai-cyber-security-code-of-practice/code-of-practice-for-the-cyber-security-of-ai
+# retrieved 2026-12-13. Provisions selected as in graimatter_ML
+# demo/compliance_gate/controls.py (@efb7ede, regulation "UK Code of Practice / ETSI EN
+# 304 223"); `text` is the gov.uk wording, which is broader than graimatter's labels for
+# 6.2. ETSI EN 304 223 exists on etsi.org (v2.1.1 listed 12 Dec 2025); that it implements
+# this code is stated by graimatter, not verified here.
+pack: ai_cyber_code
+regime: uk
+framework: UK AI Cyber Security Code of Practice
+instrument: DSIT Code of Practice for the Cyber Security of AI (2025)
+source: https://www.gov.uk/government/publications/ai-cyber-security-code-of-practice/code-of-practice-for-the-cyber-security-of-ai
+retrieved: "2026-12-13"
+binding: guidance
+requires: ai_system
+applies: Developers and System Operators of AI systems (voluntary).
+controls:
+  - id: AICC-3.1
+    ref: "3.1"
+    title: Threat modelling
+    label: Threats to the AI system (incl. data poisoning, model inversion, membership inference) are analysed and the risks managed.
+    text: "Developers and System Operators shall analyse threats and manage security risks to their systems."
+    evidence: document
+    checklist:
+      - Threat model covers AI-specific attacks and is current
+
+  - id: AICC-6.2
+    ref: "6.2"
+    title: Controls on model APIs
+    label: An API offered to external customers or collaborators has controls that mitigate attacks on the AI system via the API (e.g. rate limits, authentication).
+    text: "If a Developer offers an API to external customers or collaborators, they shall apply controls that mitigate attacks on the AI system via the API."
+    evidence: code
+    gate: [A01, A07, LLM10]
+    signals:
+      fail:
+        - A failing gate / /sec-review control listed in `gate` on an endpoint that reaches the model
+      present:
+        - Authentication, rate limiting / quotas and input size limits on model endpoints
+    checklist:
+      - Every externally reachable model endpoint has authentication and rate limiting
+
+  - id: AICC-7
+    ref: "7, 8.1.2"
+    title: Supply chain and component hashes
+    label: Secure software supply chain for model and system; cryptographic hashes for model components so they can be verified.
+    text: "Developers shall release cryptographic hashes for model components that are made available to other stakeholders to allow them to verify the authenticity of the components."
+    evidence: code
+    gate: [A03, A08, LLM03]
+    signals:
+      fail:
+        - Model weights or artifacts loaded without a pinned revision or hash check; unsafe deserialisation (pickle) of model or other untrusted files
+        - A dependency with a known advisory (gate A03 / LLM03)
+      present:
+        - Pinned revisions with sha256 verification; safetensors; SBOM / AI-BOM
+    checklist:
+      - Every model component in use is pinned and verified
+
+  - id: AICC-9.4
+    ref: "9.4"
+    title: Outputs do not reveal the model or training data
+    label: Model outputs are evaluated so users cannot reverse engineer non-public aspects of the model or its training data.
+    text: "Developers should evaluate model outputs to ensure they do not allow System Operators or End-users to reverse engineer non-public aspects of the model or the training data."
+    evidence: code
+    gate: [LLM02, LLM07]
+    signals:
+      fail:
+        - Full probability vectors / logits returned to callers; secrets or internal instructions in prompts that can be echoed back
+    checklist:
+      - Output evaluation for extraction and inference is documented

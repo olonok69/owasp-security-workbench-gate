@@ -17,5 +17,14 @@ security:
   baseline: .security/baseline.json
   strict: true
 
-# compliance:   read by /compliance-review (phase 3)
-#   regimes: [eu, uk, us]
+# Read by /compliance-review (packs in .claude/skills/compliance-review/references/packs/).
+compliance:
+  regimes: [eu, uk, us]
+  packs:
+    eu: [ai_act, gdpr, dora]
+    uk: [uk_gdpr, ai_cyber_code, fca_ps21_3]
+    us: [nist_ai_rmf, nist_ssdf, sr_26_02]
+  # Applicability for this project (the gate itself). Legal classifications (high_risk,
+  # gpai_systemic, eu_financial_entity, uk_fca_firm, us_banking_org) are never inferred.
+  profile: {high_risk: false, gpai_systemic: false, eu_financial_entity: false,
+            uk_fca_firm: false, us_banking_org: false, ai_system: false}

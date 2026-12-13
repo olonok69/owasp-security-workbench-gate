@@ -1,0 +1,85 @@
+# UK GDPR (assimilated Regulation (EU) 2016/679 as amended, incl. by the Data (Use and
+# Access) Act 2025). Primary text: legislation.gov.uk "Latest available (Revised)"
+# article pages, retrieved 2026-12-13:
+#   https://www.legislation.gov.uk/eur/2016/679/article/5 , /22A , /22C , /22D , /25 , /32 , /33
+# Commencement of DUAA 2025 s.80 (Arts 22A-22D replace Art. 22): 19.6.2025 for specified
+# purposes, 5.2.2026 otherwise, by S.I. 2026/82 reg. 2(j)
+# (https://www.legislation.gov.uk/uksi/2026/82/regulation/2). The transitional provision
+# reg. 5 was not read. Art. 5(1)(e) wording substituted 5.2.2026 (now refers to Art. 84B).
+# Not in safety-trust-engine or graimatter_ML: new, verified against the primary text.
+pack: uk_gdpr
+regime: uk
+framework: UK GDPR
+instrument: UK GDPR as amended by the Data (Use and Access) Act 2025
+source: https://www.legislation.gov.uk/eur/2016/679/contents
+retrieved: "2026-12-13"
+binding: statute
+applies: Controllers and processors in scope of the UK GDPR / Data Protection Act 2018.
+controls:
+  - id: UKGDPR-5.1e
+    ref: Art. 5(1)(e)
+    title: Storage limitation
+    label: Personal data is kept in identifiable form no longer than necessary; retention is defined and enforced.
+    text: "kept in a form which permits identification of data subjects for no longer than is necessary"
+    evidence: code
+    signals:
+      fail:
+        - A retention setting that keeps personal data indefinitely by design
+      present:
+        - TTL / lifecycle rules, scheduled deletion or anonymisation, log retention settings
+    checklist:
+      - Retention period per data store and per log group
+
+  - id: UKGDPR-32
+    ref: Art. 5(1)(f), 32(1)
+    title: Security of processing (integrity and confidentiality)
+    label: Appropriate technical measures protect personal data; includes no personal data in logs or error output, encryption, access control.
+    text: "shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk"
+    evidence: code
+    gate: [A01, A02, A04, A05, A07, A08, LLM02, LLM07]
+    signals:
+      fail:
+        - Personal data written to logs, traces or error responses
+        - A failing gate / /sec-review control listed in `gate` on code that handles personal data
+        - Personal data sent without encryption in transit
+      present:
+        - Log redaction, encryption at rest and in transit, authenticated access to personal-data endpoints
+    checklist:
+      - Pseudonymisation and encryption of personal data
+      - Confidentiality, integrity, availability and resilience; restore; regular testing (Art. 32(1)(b)-(d))
+
+  - id: UKGDPR-22C
+    ref: Art. 22A, 22C(2)
+    title: Safeguards for significant automated decisions
+    label: For significant decisions with no meaningful human involvement, the data subject gets information, can make representations, obtain human intervention and contest the decision.
+    text: "enable the data subject to obtain human intervention on the part of the controller in relation to such decisions; ... enable the data subject to contest such decisions."
+    evidence: code
+    requires: automated_decisions
+    applies_when: The system takes significant decisions about people with "no meaningful human involvement" (Art. 22A(1)(a)). In force 5 Feb 2026.
+    signals:
+      fail:
+        - A model or rule output that decides about a person and is applied with no review, representation or contest path
+      present:
+        - Notice of the decision, human review queue, contest endpoint
+    checklist:
+      - (a) information about the decision
+      - (b) representations, (c) human intervention, (d) contest
+
+  - id: UKGDPR-25
+    ref: Art. 25(1)
+    title: Data protection by design
+    label: Technical and organisational measures (e.g. pseudonymisation) implement the data-protection principles in the design.
+    text: "implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles"
+    evidence: document
+    checklist:
+      - Design record (DPIA or equivalent) names the measures
+      - Art. 25(1A)-(1B) (children's higher protection matters, from 5.2.2026) considered if children use the service
+
+  - id: UKGDPR-33
+    ref: Art. 33(1)
+    title: Breach notification
+    label: A personal data breach is notified without undue delay and, where feasible, within 72 hours.
+    text: "without undue delay and, where feasible, not later than 72 hours after having become aware of it, notify"
+    evidence: document
+    checklist:
+      - Incident procedure covers this system and its 72-hour clock

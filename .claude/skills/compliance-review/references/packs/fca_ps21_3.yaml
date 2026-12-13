@@ -1,0 +1,46 @@
+# FCA Policy Statement PS21/3 "Building operational resilience" (March 2021), with PRA
+# Supervisory Statement SS1/21. Reused from safety-trust-engine compliance.py and
+# docs/REGULATORY_RESEARCH.md (@87cf885, compiled June 2026), which cite
+# https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience
+# and https://www.fca.org.uk/firms/operational-resilience . Not re-fetched (2026-12-13).
+# Rules in force 31 Mar 2022; transitional period ended 31 Mar 2025. The source marks
+# these `statute` (FCA rules made under statute).
+pack: fca_ps21_3
+regime: uk
+framework: FCA PS21/3
+instrument: FCA PS21/3 and PRA SS1/21
+source: https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience
+retrieved: "2026-12-13 (as cited by safety-trust-engine, compiled June 2026)"
+binding: statute
+requires: uk_fca_firm
+applies: UK firms in scope of the operational resilience rules, for each important business service.
+controls:
+  - id: FCA-6.2
+    ref: 6.2 / SS1/21
+    title: Scenario testing
+    label: Scenario testing under severe but plausible disruption for each important business service the system supports.
+    evidence: run
+    st: {regulation: FCA PS21/3, ref: "6.2 / SS1/21"}
+    checklist:
+      - Important business services this system supports are named
+
+  - id: FCA-TOL
+    ref: Impact tolerance
+    title: Remain within impact tolerance
+    label: Remain within the impact tolerance set for the important business service (in safety-trust-engine, a maximum tolerable attack-success rate).
+    evidence: run
+    st: {regulation: FCA PS21/3, ref: "Impact tolerance"}
+    signals:
+      present:
+        - Numeric tolerances in config and a CI step that fails on breach
+    checklist:
+      - Impact tolerance is set and measured
+
+  - id: FCA-SELF
+    ref: Self-assessment
+    title: Written self-assessment
+    label: A written self-assessment evidencing resilience and remediation of identified vulnerabilities.
+    evidence: document
+    st: {regulation: FCA PS21/3, ref: "Self-assessment"}
+    checklist:
+      - Self-assessment covers this system and records remediation

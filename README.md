@@ -126,6 +126,27 @@ security:
   strict: true
 ```
 
+## Editor skills (Claude Code)
+
+Reference copies live in [`.claude/skills/`](.claude/skills), tested against the demo app.
+Both are read-only and propose fixes; neither reports `pass` for what it cannot evidence.
+
+| Skill | Reads | Does |
+| --- | --- | --- |
+| `/sec-review` | `security` | Runs the gate if it and a scanner are installed (tool mode), else reviews the code control by control (read mode, never `pass`). One row per control, findings as `file:line` |
+| `/compliance-review` | `compliance` | Code-level evidence for regulatory controls in nine packs (EU AI Act, GDPR, DORA, UK GDPR, UK AI Cyber Code, FCA PS21/3, NIST AI RMF, NIST SSDF, SR 26-02), each cited to its primary text with a retrieval date and a `binding` (statute / guidance / supervisory). Not legal advice. `pass` only from a safety-trust-engine `st-*.json` |
+
+```yaml
+compliance:
+  packs:
+    eu: [ai_act, gdpr, dora]
+    uk: [uk_gdpr, ai_cyber_code, fca_ps21_3]
+    us: [nist_ai_rmf, nist_ssdf, sr_26_02]
+  # Applicability. legal classifications (high_risk, gpai_systemic, eu_financial_entity,
+  # uk_fca_firm, us_banking_org) are never inferred.
+  profile: {ai_system: true, high_risk: false, uk_fca_firm: true, interacts_with_people: true}
+```
+
 ## CI
 
 [`.github/workflows/appsec-gate.yml`](.github/workflows/appsec-gate.yml):

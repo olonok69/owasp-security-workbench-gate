@@ -71,3 +71,25 @@ Añadir un estándar interno es añadir un fichero.
 OWASP quitó los CWE del texto de ASVS 5.0 y el export que conserva es grueso en algunos
 puntos (por ejemplo CWE-770 cae en V4.3.1, límites de GraphQL): un `fail` de ASVS señala el
 hallazgo, y hay que leer el hallazgo.
+
+## Skills del editor (Claude Code)
+
+Las copias de referencia están en [`.claude/skills/`](.claude/skills), probadas contra la app
+de demo. Las dos son de solo lectura y proponen arreglos; ninguna da `pass` a lo que no puede
+evidenciar. Leen el mismo `security-compliance.yaml` que el gate.
+
+| Skill | Lee | Hace |
+| --- | --- | --- |
+| `/sec-review` | `security` | Ejecuta el gate si están instalados el gate y algún escáner (modo herramientas); si no, revisa el código control a control (modo lectura, nunca `pass`). Una fila por control, hallazgos como `fichero:línea` |
+| `/compliance-review` | `compliance` | Evidencia en el código de controles regulatorios en nueve paquetes (EU AI Act, RGPD, DORA, UK GDPR, UK AI Cyber Code, FCA PS21/3, NIST AI RMF, NIST SSDF, SR 26-02), cada uno citado a su texto primario con fecha de consulta y `binding` (statute / guidance / supervisory). No es asesoramiento jurídico. `pass` solo desde un `st-*.json` de safety-trust-engine |
+
+```yaml
+compliance:
+  packs:
+    eu: [ai_act, gdpr, dora]
+    uk: [uk_gdpr, ai_cyber_code, fca_ps21_3]
+    us: [nist_ai_rmf, nist_ssdf, sr_26_02]
+  # Aplicabilidad. las clasificaciones legales (high_risk, gpai_systemic, eu_financial_entity,
+  # uk_fca_firm, us_banking_org) nunca se infieren.
+  profile: {ai_system: true, high_risk: false, uk_fca_firm: true, interacts_with_people: true}
+```

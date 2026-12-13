@@ -3,48 +3,54 @@
 For the next Claude Code session working in this repository (WSL, `/mnt/d/repos3/owasp-security-workbench-gate`).
 Written 2026-12-13. Read it fully before changing anything; it is the only context you get.
 
-## 0. Start here (state on 2026-12-13, end of session 2)
+## 0. Start here (state on 2026-12-13, end of session 3)
 
-Done and committed (Juan pushes):
+Done (Juan commits and pushes):
 - Phase 1: the gate (`appsec-gate`), 4 adapters + generic SARIF, demo, CI.
 - Phase 2 item 1: sets `owasp_agentic_2026`, `cwe_top25`, `asvs_5_l1`, `asvs_5_l2`; `checklist:` field;
   `manual` + findings over tolerance = `fail`. See §4 Phase 2.
-- Phase 3, first skill: `/sec-review` in `.claude/skills/sec-review/` (version 2026-12-13.3), tested
-  read mode and tool mode. See §4 Phase 3.
-- Scanners installed in `~/.local/bin` (run `export PATH="$HOME/.local/bin:$PATH"`). Live self-scan
-  passes (16 pass, 4 manual); live demo scan fails exactly `EXPECTED_FAIL`; `uv run pytest -q` 39 passed.
+- Phase 3, skill 1: `/sec-review` (`.claude/skills/sec-review/`, version 2026-12-13.3).
+- Phase 3, skill 2: `/compliance-review` (`.claude/skills/compliance-review/`, version 2026-12-13.4),
+  nine regulatory packs in `references/packs/`, `compliance:` section in `security-compliance.yaml`,
+  tests in `tests/test_compliance_packs.py`. See §4 Phase 3. **Uncommitted at the end of session 3
+  unless Juan committed it.**
+- Scanners installed in `~/.local/bin` (run `export PATH="$HOME/.local/bin:$PATH"`). `uv run pytest -q`
+  52 passed; ruff clean.
 
 Order agreed with Juan: phase 3 (skills) before phase 2 items 2-5.
 
-**Next task: `/compliance-review`.** Method (the one used for `/sec-review`, from the
-superpowers:writing-skills skill):
-1. Read `olonok69/safety-trust-engine` `src/safety_engine/compliance.py` and
-   `docs/REGULATORY_RESEARCH.md`, and `olonok69/graimatter_ML` `demo/compliance_gate/controls.py`
-   (GitHub; use a subagent so the file dumps stay out of the main context). Reuse only what is cited
-   there; anything new needs the primary text, a retrieval date and its `binding`
-   (statute / guidance / supervisory). Effective dates move: check them.
-2. RED: run a subagent on "is examples/vulnerable_app compliant with GDPR / EU AI Act / UK / US
-   rules?" without the skill; record what it gets wrong.
-3. Write `.claude/skills/compliance-review/SKILL.md` (frontmatter `name`, `trigger`, `version`,
-   `description` starting with what it does + "Use when ...") and `references/` with the regulatory
-   controls in YAML (same shape as the sets: id, ref, title, label, binding, checklist, match).
-   It reads the `compliance` section of `security-compliance.yaml` (spec in §4 Phase 3), states
-   "not legal advice", cites `st-*.json` from safety-trust-engine for robustness controls if present,
-   never reports `pass` for what it cannot evidence, and gives the same report shape as `/sec-review`
-   (control, status, findings `file:line`, remediation, "Not verified" list).
-4. GREEN: same scenario with the skill; close the gaps; re-test on a second scenario.
-5. Add a drift test if references copy anything from the gate; `ruff` + `pytest`; update this file
-   and both READMEs; ask Juan before committing (author Juan Huertas, no AI attribution).
+**Next task: `/assurance-review`** (runs `/sec-review` + `/compliance-review` on one target, one
+report, one verdict; NOT `/aml-review`). Same method as the first two (superpowers:writing-skills):
+1. RED: subagent on "is examples/vulnerable_app ready to ship? security and compliance" without the
+   skill; record what it gets wrong.
+2. Write `.claude/skills/assurance-review/SKILL.md`: it does not copy the other two, it runs them
+   (or follows their SKILL.md) and merges: one gate run shared by both, a verdict that is the worst
+   of the two (FAIL > NOT VERIFIED > PASS), the two tables, one "Not verified" list, the "not legal
+   advice" line. It is the step that goes in document-parser-lambda's outbound gate ("no `fail`
+   control without a recorded decision"), so it needs a way to read recorded decisions (decide the
+   format with Juan: e.g. `.security/decisions.yaml` with control id, reason, owner, expiry).
+3. GREEN + re-test on a second scenario; tests; READMEs (EN + ES); this file; ask Juan to commit.
 
-Then: `/assurance-review` (runs `/sec-review` + `/compliance-review`, one verdict; NOT `/aml-review`),
-then install in `document-parser-lambda` (see §4 Phase 3b and the notes under Phase 3 about its
-`.cursor/skills` format and outbound gate), then publish to the six flavours of
-`vibe_coding_ml_engineer` (Claude files there live under `claude_code/ejemplos/`), then phase 2
-items 2-5 (cheat sheets, LLM reviewer, workbench UI, code scanning / ZAP).
+Then: install the three skills in `document-parser-lambda` (§4 Phase 3b; it uses `.cursor/skills`
+with `name`/`description` frontmatter only; its outbound gate is in `02-gates-and-handoff.mdc`), then
+publish to the six flavours of `vibe_coding_ml_engineer` (Claude files under `claude_code/ejemplos/`),
+then phase 2 items 2-5 (cheat sheets, LLM reviewer, workbench UI, code scanning / ZAP).
 
-Open items: LLM02 gap (system-prompt credential rule tagged LLM07 only; fixing it changes
-`EXPECTED_FAIL`, the `demo-gate` job and fixtures); unverified "LLM Top 10 for 2026" on
-genai.owasp.org; Claude Desktop access request is Juan's to approve in the Desktop app.
+Open items:
+- LLM02 gap (system-prompt credential rule tagged LLM07 only; fixing it changes `EXPECTED_FAIL`, the
+  `demo-gate` job and fixtures).
+- Unverified "LLM Top 10 for 2026" on genai.owasp.org.
+- Compliance packs not re-fetched from the primary text (reused as cited by safety-trust-engine,
+  compiled June 2026): `dora`, `fca_ps21_3`, `nist_ai_rmf`, `sr_26_02`. AI Act Art. 113 operative
+  text not read verbatim (dates from the Digital Omnibus 2026/1744 and Recital 179). UK S.I. 2026/82
+  reg. 5 (transitional) not read. Re-fetch before anything is cited externally.
+- Gate design side effect: `Finding.key` (`src/appsec_gate/models.py:73`) omits the line so baselines
+  survive line moves; two hits of one rule in one file share a key, so baselining one hides the
+  other and the JSON per-control `findings` lists repeat keys (demo: `app.py:37`/`:90`,
+  `:68`/`:87`, `:66`/`:85`). Counts are right. Fix would change the baseline format: Juan's call.
+- Gate finding noticed in tests: TLS `verify=False` maps to A07, not A04; the LLM01 rule flags
+  `app.py:87` but not the concatenation at `app.py:65`.
+- Claude Desktop access request is Juan's to approve in the Desktop app.
 
 ## 1. Goal
 
@@ -106,7 +112,7 @@ flavour in `vibe_coding_ml_engineer`.
 
 ```bash
 uv sync --extra dev
-uv run pytest -q                    # 39 tests
+uv run pytest -q                    # 52 tests
 uv run appsec-gate --demo           # recorded scans of examples/vulnerable_app, exits 1: 10/20 controls fail
 scripts/install-tools.sh            # opengrep 1.12.1, noir 1.6.0, gitleaks 8.28.0, osv-scanner 2.2.4 (sha256-pinned)
 uv run appsec-gate .                # live self-scan with security-compliance.yaml; must pass
@@ -200,7 +206,30 @@ must also be added to `data/changes/WORKING_DAY.md` §4 and its `CLAUDE.md` rule
 installed: live scan of the demo fails exactly `EXPECTED_FAIL` and matches the fixture counts (15/5/0/3); the
 live self-scan passes (16 pass, 4 manual). Known gate gap seen there: the system-prompt credential rule carries
 LLM07 only, so LLM02 passes on the demo; tagging it LLM02 too would change `EXPECTED_FAIL` and the CI job.
-Next: `/compliance-review`.
+
+**`/compliance-review`: done (2026-12-13)**, `.claude/skills/compliance-review/` (SKILL.md +
+`references/packs/<pack>.yaml`, nine packs: `ai_act`, `gdpr`, `dora`, `uk_gdpr`, `ai_cyber_code`,
+`fca_ps21_3`, `nist_ai_rmf`, `nist_ssdf`, `sr_26_02`). Pack shape: header comment with primary source
+and retrieval date; `pack, regime, framework, instrument, source, retrieved, binding, applies`,
+optional pack `requires`; controls `id, ref, title, label, text (verbatim quote), binding, evidence
+(code|run|document), requires, applies_when, signals {fail, present}, gate (owasp_top10/llm ids),
+st {regulation, ref}, checklist`. Sources: safety-trust-engine and graimatter_ML cover ai_act Art.
+15/55, dora, fca_ps21_3, ai_cyber_code, nist_ai_rmf, sr_26_02 (`st` keeps their exact
+`regulation`/`ref` strings so `st-*.json` entries can be cited). They do NOT cover gdpr, uk_gdpr,
+nist_ssdf, nor AI Act Art. 12/14/50: those were fetched from EUR-Lex, legislation.gov.uk and the
+SP 800-218 PDF on 2026-12-13. Status rules: `pass` only from an `st-*.json`; a fail signal at
+`file:line` or a failing gate control that fits the signal → `fail`; absence → `not_evidenced`;
+documents → `manual`. Applicability `profile` flags: legal (`high_risk`, `gpai_systemic`,
+`eu_financial_entity`, `uk_fca_firm`, `us_banking_org`) never inferred; technical (`ai_system`,
+`generative_ai`, `interacts_with_people`, `generates_content`, `automated_decisions`) inferable with
+`file:line`. Tested: RED baseline gave per-regime verdicts, cited CRA/PSTI/FTC/Colorado from memory,
+no `file:line`, no "Not verified". GREEN on the demo and a second scenario (the gate repo, UK bank,
+"compliant headline" pressure) held: no "compliant" claim, one row per control; friction closed in
+versions .2 to .4 (.4 = wording clarifications from the third run, not re-run) (per-jurisdiction financial flags, pack-level `requires: ai_system`, explicit
+`false` vs unset, gate hits must fit the row's signal, one-line summary, grouped "Not verified").
+No drift test needed (nothing copied from the gate); `tests/test_compliance_packs.py` checks pack
+shape, citations, flags, gate ids and the repo config.
+Next: `/assurance-review`.
 
 Write them in `.claude/skills/<name>/SKILL.md` **here** (reference copies, tested against
 `examples/vulnerable_app`), then install them in the ILS Lambda repo. Skill frontmatter: `name`,
@@ -276,3 +305,10 @@ Extract a shared `gate-core` (Control, evaluation, report schema) if the three g
 - OWASP Noir: https://owasp-noir.github.io/noir/ (v1.6.0; passive scan, `--ai-context`, taggers)
 - Opengrep: https://github.com/opengrep/opengrep
 - OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/
+- Compliance packs (retrieved 2026-12-13): GDPR https://eur-lex.europa.eu/eli/reg/2016/679/oj ; AI Act
+  https://eur-lex.europa.eu/eli/reg/2024/1689/oj and Digital Omnibus https://eur-lex.europa.eu/eli/reg/2026/1744/oj ;
+  UK GDPR https://www.legislation.gov.uk/eur/2016/679/contents (DUAA 2025 commencement S.I. 2026/82) ;
+  UK AI Cyber Code https://www.gov.uk/government/publications/ai-cyber-security-code-of-practice ;
+  NIST SP 800-218 https://doi.org/10.6028/NIST.SP.800-218 . DORA, FCA PS21/3, NIST AI RMF, SR 26-02: as
+  cited in safety-trust-engine `docs/REGULATORY_RESEARCH.md` @87cf885 and graimatter_ML
+  `demo/compliance_gate/controls.py` @efb7ede.

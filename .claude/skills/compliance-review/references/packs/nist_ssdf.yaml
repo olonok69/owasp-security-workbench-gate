@@ -1,0 +1,119 @@
+# NIST SP 800-218, Secure Software Development Framework (SSDF) Version 1.1 (Feb 2022).
+# Primary text: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf
+# (doi:10.6028/NIST.SP.800-218), retrieved 2026-12-13; task text quoted from it.
+# No v1.2 / Rev. 1 listed on https://csrc.nist.gov/projects/ssdf (page updated
+# 6 Oct 2026). For generative AI see also SP 800-218A (July 2024),
+# https://csrc.nist.gov/pubs/sp/800/218/a/final , which augments these practices.
+# Not in safety-trust-engine or graimatter_ML: new, verified against the primary text.
+pack: nist_ssdf
+regime: us
+framework: NIST SSDF
+instrument: NIST SP 800-218 v1.1
+source: https://doi.org/10.6028/NIST.SP.800-218
+retrieved: "2026-12-13"
+binding: guidance
+applies: Software producers that adopt the SSDF (voluntary; US federal acquisition may require attestation).
+controls:
+  - id: SSDF-PO.5
+    ref: PO.5.1
+    title: Secure development environments
+    label: Each environment involved in software development (development, build, test, distribution) is separated and protected.
+    text: "Separate and protect each environment involved in software development."
+    evidence: code
+    signals:
+      fail:
+        - CI workflow with write-all tokens or secrets exposed to untrusted pull requests
+      present:
+        - Least-privilege CI tokens, pinned actions, separate deploy credentials
+    checklist:
+      - Build and deploy credentials are scoped per environment
+
+  - id: SSDF-PS.1
+    ref: PS.1.1
+    title: Protect all forms of code
+    label: Source, executable and configuration-as-code are stored on least privilege; no secrets in code.
+    text: "Store all forms of code – including source code, executable code, and configuration-as-code – based on the principle of least privilege"
+    evidence: code
+    signals:
+      fail:
+        - A secret, key or credential committed to the repository (report file:line and rule, never the value)
+      present:
+        - Secret scanning in CI; secrets from a manager or environment
+    checklist:
+      - Branch protection and access to the repository are restricted
+
+  - id: SSDF-PS.2
+    ref: PS.2.1
+    title: Release integrity
+    label: Integrity verification information (hashes, signatures) is made available for releases.
+    text: "Make software integrity verification information available to software acquirers."
+    evidence: code
+    signals:
+      present:
+        - Release job publishes hashes or signs artifacts
+    checklist:
+      - Releases are signed or hashed
+
+  - id: SSDF-PS.3.2
+    ref: PS.3.2
+    title: Provenance data / SBOM
+    label: Provenance data for all components of each release is collected and shared (e.g. an SBOM).
+    text: "Collect, safeguard, maintain, and share provenance data for all components of each software release (e.g., in a software bill of materials [SBOM])."
+    evidence: code
+    signals:
+      present:
+        - SBOM generation (CycloneDX / SPDX) in the build or release job; locked dependency manifest
+    checklist:
+      - SBOM produced per release and kept with it
+
+  - id: SSDF-PW.4.4
+    ref: PW.4.4
+    title: Third-party components verified
+    label: Acquired third-party components are checked against requirements, including known vulnerabilities, throughout their life cycle.
+    text: "Verify that acquired commercial, open-source, and all other third-party software components comply with the requirements, as defined by the organization, throughout their life cycles."
+    evidence: run
+    gate: [A03, LLM03]
+    signals:
+      fail:
+        - A dependency with a known advisory (gate A03 / osv-scanner finding)
+    checklist:
+      - Automatic detection of known-vulnerable components in the toolchain
+
+  - id: SSDF-PW.7
+    ref: PW.7.2
+    title: Code review and analysis
+    label: Code review and/or code analysis is performed and discovered issues are recorded and triaged.
+    text: "Perform the code review and/or code analysis based on the organization's secure coding standards, and record and triage all discovered issues"
+    evidence: run
+    gate: [A01, A02, A04, A05, A07, A08, LLM01, LLM05, LLM06]
+    signals:
+      fail:
+        - A failing gate / /sec-review control listed in `gate` with no recorded fix or accepted-risk decision
+      present:
+        - Static analysis (e.g. appsec-gate) running in CI with results kept
+    checklist:
+      - Findings are tracked to closure or accepted with a recorded decision
+
+  - id: SSDF-PW.8
+    ref: PW.8.2
+    title: Test executable code
+    label: Testing is scoped, performed and documented, with issues recorded and triaged.
+    text: "Scope the testing, design the tests, perform the testing, and document the results"
+    evidence: code
+    signals:
+      present:
+        - Test suite in CI including security tests and regression tests for past vulnerabilities
+    checklist:
+      - Security features have functional tests
+
+  - id: SSDF-RV.1
+    ref: RV.1.1-1.2
+    title: Identify vulnerabilities on an ongoing basis
+    label: Vulnerability reports and public sources are monitored, and the code is reviewed or tested for previously undetected vulnerabilities.
+    text: "Gather information from software acquirers, users, and public sources on potential vulnerabilities in the software and third-party components"
+    evidence: code
+    signals:
+      present:
+        - Scheduled dependency / code scanning; SECURITY.md or another reporting channel
+    checklist:
+      - Credible reports are investigated

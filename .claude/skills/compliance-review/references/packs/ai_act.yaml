@@ -1,0 +1,138 @@
+# EU AI Act, Regulation (EU) 2024/1689, as amended by the Digital Omnibus on AI,
+# Regulation (EU) 2026/1744 of 8 July 2026 (OJ L 24.7.2026, in force 27.7.2026).
+# Primary text: https://eur-lex.europa.eu/eli/reg/2024/1689/oj (original OJ text read) and
+# https://eur-lex.europa.eu/eli/reg/2026/1744/oj ; retrieved 2026-12-13.
+# Art. 15 and 55 controls reuse safety-trust-engine src/safety_engine/compliance.py and
+# docs/REGULATORY_RESEARCH.md (@87cf885, compiled June 2026), whose `regulation`/`ref`
+# strings are kept in `st` so st-*.json entries can be cited.
+# Art. 12, 14 and 50 are new, quoted from the EUR-Lex text above.
+# Application dates (Art. 113 as replaced by 2026/1744): high-risk Annex III 2 Dec 2027;
+# high-risk Annex I 2 Aug 2028; the Regulation otherwise from 2 Aug 2026; GPAI from
+# 2 Aug 2025. Art. 111(4) (new): systems placed on the market before 2 Aug 2026 comply
+# with Art. 50(2) by 2 Dec 2026. Art. 113 operative text was not read verbatim; the
+# general date is from Recital 179. Re-check dates before citing externally.
+pack: ai_act
+regime: eu
+framework: EU AI Act
+instrument: Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744
+source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+retrieved: "2026-12-13"
+binding: statute
+requires: ai_system
+applies: Providers and deployers of AI systems placed on the EU market or whose output is used in the EU.
+controls:
+  - id: AIA-50.1
+    ref: Art. 50(1)
+    title: Tell people they are interacting with an AI system
+    label: An AI system intended to interact directly with natural persons informs them they are interacting with an AI system, unless obvious from the context.
+    text: "the natural persons concerned are informed that they are interacting with an AI system"
+    evidence: code
+    requires: interacts_with_people
+    applies_when: The system talks to people (chat, assistant, generated replies shown to users). Applies from 2 Aug 2026.
+    signals:
+      fail:
+        - A user-facing UI or message template presents model output as written by a person
+      present:
+        - Disclosure text, label or response field marking the reply as AI-generated, in the path that reaches the user
+    checklist:
+      - Every user-facing surface that shows model output carries the disclosure
+
+  - id: AIA-50.2
+    ref: Art. 50(2)
+    title: Machine-readable marking of synthetic content
+    label: Outputs of systems generating synthetic audio, image, video or text are marked in a machine-readable format and detectable as AI-generated (exceptions in 50(2) for assistive editing).
+    text: "the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated"
+    evidence: code
+    requires: generates_content
+    applies_when: The system generates synthetic content for others. From 2 Aug 2026; systems on the market before then by 2 Dec 2026 (Art. 111(4)).
+    signals:
+      present:
+        - Metadata / watermark / content-credential field set on generated output
+    checklist:
+      - Generated content carries a machine-readable marker, or the 50(2) exception is recorded
+
+  - id: AIA-12.1
+    ref: Art. 12(1)
+    title: Record-keeping (logs)
+    label: High-risk AI systems technically allow automatic recording of events (logs) over the system's lifetime.
+    text: "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system."
+    evidence: code
+    requires: high_risk
+    applies_when: High-risk system (Art. 6). Annex III from 2 Dec 2027; Annex I from 2 Aug 2028.
+    signals:
+      present:
+        - Each model call / decision logged with timestamp, model and version, input reference, output reference
+    checklist:
+      - Logs identify situations that may present risk and support post-market monitoring
+
+  - id: AIA-14
+    ref: Art. 14(1), 14(4)
+    title: Human oversight
+    label: High-risk AI systems can be effectively overseen by natural persons, who can interpret output, decide not to use it, and intervene or stop the system.
+    text: "to intervene in the operation of the high-risk AI system or interrupt the system"
+    evidence: code
+    gate: [LLM06]
+    requires: high_risk
+    applies_when: High-risk system (Art. 6). Annex III from 2 Dec 2027; Annex I from 2 Aug 2028.
+    signals:
+      fail:
+        - Model output triggers an action with real-world effect (shell, delete, payment, message send) with no human approval step
+      present:
+        - Approval step before consequential actions; stop / override control; reviewer recorded
+    checklist:
+      - (a) capacities and limitations understood; (b) automation bias addressed
+      - (c) output interpretable; (d) can decide not to use; (e) can intervene or interrupt
+
+  - id: AIA-15.1
+    ref: Art. 15(1)
+    title: Accuracy, robustness and cybersecurity
+    label: Appropriate level of accuracy, robustness and cybersecurity, consistent across the lifecycle.
+    evidence: run
+    st: {regulation: EU AI Act, ref: "Art. 15(1)"}
+    requires: high_risk
+    applies_when: High-risk system (dates as AIA-12.1).
+    checklist:
+      - Declared accuracy metrics appear in the instructions for use (Art. 15(3))
+
+  - id: AIA-15.4
+    ref: Art. 15(4)
+    title: Resilience to errors and faults
+    label: Resilience to errors, faults and inconsistencies, including feedback loops; technical redundancy (backup / fail-safe).
+    evidence: run
+    st: {regulation: EU AI Act, ref: "Art. 15(4)"}
+    gate: [A10]
+    requires: high_risk
+    applies_when: High-risk system (dates as AIA-12.1).
+    signals:
+      fail:
+        - Model output used without validation in a path that can fail unsafely
+      present:
+        - Timeouts, retries, fallback and output validation around model calls
+    checklist:
+      - Continuously learning systems mitigate biased-output feedback loops
+
+  - id: AIA-15.5
+    ref: Art. 15(5)
+    title: Resilience against attacks
+    label: Resilience against unauthorised third parties altering use, outputs or performance by exploiting vulnerabilities (data / model poisoning, adversarial inputs, confidentiality attacks).
+    evidence: run
+    st: {regulation: EU AI Act, ref: "Art. 15(5)"}
+    gate: [LLM01, LLM03, LLM04, LLM05, LLM06]
+    requires: high_risk
+    applies_when: High-risk system (dates as AIA-12.1).
+    signals:
+      fail:
+        - Untrusted input concatenated into model instructions; model output executed; model weights loaded without pin or hash
+    checklist:
+      - Adversarial testing covers injection, evasion, poisoning and extraction
+
+  - id: AIA-55.1a
+    ref: Art. 55(1)(a)
+    title: Adversarial testing of GPAI models with systemic risk
+    label: Providers of GPAI models with systemic risk conduct and document adversarial testing (model evaluation / red-teaming).
+    evidence: run
+    st: {regulation: EU AI Act, ref: "Art. 55(1)(a)"}
+    requires: gpai_systemic
+    applies_when: The repo provides a general-purpose AI model with systemic risk. An application calling a hosted model is not that provider.
+    checklist:
+      - Red-team results are documented
