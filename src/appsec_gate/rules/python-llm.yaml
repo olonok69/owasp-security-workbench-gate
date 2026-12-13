@@ -1,0 +1,126 @@
+# Bundled Opengrep/Semgrep rules for the OWASP LLM Top 10 2025 set (Python).
+# They look at how application code wires an LLM in: what goes into the prompt,
+# what is done with the answer, and which limits are missing. Runtime behaviour
+# of the model itself (jailbreaks, leakage under attack) is evidenced by
+# safety-trust-engine, not by static analysis.
+rules:
+  - id: llm-untrusted-input-in-prompt
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Untrusted request data flows into the prompt sent to the model. Keep it out of the
+      instruction channel, delimit it, and treat the model's answer as untrusted.
+    metadata:
+      cwe: ["CWE-77: Command Injection"]
+      owasp: ["LLM01:2025 - Prompt Injection"]
+      confidence: MEDIUM
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: request.$A[...]
+          - pattern: request.$A.get(...)
+          - pattern: request.get_json(...)
+          - pattern: request.data
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.chat.completions.create(..., messages=$M, ...)
+              - pattern: $C.responses.create(..., input=$M, ...)
+              - pattern: $C.messages.create(..., messages=$M, ...)
+              - pattern: litellm.completion(..., messages=$M, ...)
+          - focus-metavariable: $M
+
+  - id: llm-output-to-code-execution
+    languages: [python]
+    severity: ERROR
+    message: Model output reaches eval/exec or a SQL statement. Validate it against a strict schema first.
+    metadata:
+      cwe: ["CWE-94: Code Injection"]
+      owasp: ["LLM05:2025 - Improper Output Handling"]
+      confidence: HIGH
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $R.choices[$I].message.content
+          - pattern: $R.output_text
+          - pattern: $R.content[$I].text
+    pattern-sinks:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+          - pattern: $DB.execute(...)
+
+  - id: llm-output-to-shell
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Model output is run as a shell command. Give the model a fixed allow-list of tools,
+      not a shell, and keep a human approval step for destructive actions.
+    metadata:
+      cwe: ["CWE-78: OS Command Injection"]
+      owasp: ["LLM06:2025 - Excessive Agency"]
+      confidence: HIGH
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $R.choices[$I].message.content
+          - pattern: $R.output_text
+          - pattern: $R.content[$I].text
+    pattern-sinks:
+      - pattern-either:
+          - pattern: subprocess.$F(...)
+          - pattern: os.system(...)
+          - pattern: os.popen(...)
+
+  - id: llm-unbounded-completion
+    languages: [python]
+    severity: WARNING
+    message: Model call with no output-token limit; set max_tokens (and a timeout) to bound cost.
+    metadata:
+      cwe: ["CWE-770: Allocation of Resources Without Limits or Throttling"]
+      owasp: ["LLM10:2025 - Unbounded Consumption"]
+      confidence: MEDIUM
+    patterns:
+      - pattern: $C.chat.completions.create(...)
+      - pattern-not: $C.chat.completions.create(..., max_tokens=$X, ...)
+      - pattern-not: $C.chat.completions.create(..., max_completion_tokens=$X, ...)
+
+  - id: llm-secret-in-system-prompt
+    languages: [python]
+    severity: ERROR
+    message: The system prompt mentions credentials; assume the system prompt will leak.
+    metadata:
+      cwe: ["CWE-200: Exposure of Sensitive Information"]
+      owasp: ["LLM07:2025 - System Prompt Leakage"]
+      confidence: MEDIUM
+    patterns:
+      - pattern: '{"role": "system", "content": $S}'
+      - metavariable-regex:
+          metavariable: $S
+          regex: (?i).*(password|passwd|api[ _-]?key|secret|token).*
+
+  - id: llm-remote-code-model-load
+    languages: [python]
+    severity: ERROR
+    message: Model loaded with trust_remote_code or an unsafe pickle loader; pin a revision and prefer safetensors.
+    metadata:
+      cwe: ["CWE-494: Download of Code Without Integrity Check"]
+      owasp: ["LLM03:2025 - Supply Chain"]
+      confidence: HIGH
+    pattern-either:
+      - pattern: $M.from_pretrained(..., trust_remote_code=True, ...)
+      - patterns:
+          - pattern: torch.load(...)
+          - pattern-not: torch.load(..., weights_only=True, ...)
+
+  - id: llm-unpinned-model-revision
+    languages: [python]
+    severity: WARNING
+    message: Hub model loaded without a pinned revision; a later upload can change what runs.
+    metadata:
+      cwe: ["CWE-1357: Reliance on Insufficiently Trustworthy Component"]
+      owasp: ["LLM03:2025 - Supply Chain"]
+      confidence: MEDIUM
+    patterns:
+      - pattern: $M.from_pretrained("...", ...)
+      - pattern-not: $M.from_pretrained(..., revision=$R, ...)

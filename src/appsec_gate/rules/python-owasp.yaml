@@ -1,0 +1,198 @@
+# Bundled Opengrep/Semgrep rules for the OWASP Top 10 2025 set (Python).
+# Every rule carries CWE + OWASP metadata: that metadata, not the rule id, is
+# what the catalogue uses to map a finding to a control. Add rules freely; point
+# extra rule packs at the gate with `security.tools.opengrep.configs`.
+rules:
+  - id: py-sql-string-build
+    languages: [python]
+    severity: ERROR
+    message: SQL statement built from strings; use parameterised queries.
+    metadata:
+      cwe: ["CWE-89: SQL Injection"]
+      owasp: ["A05:2025 - Injection"]
+      confidence: HIGH
+    pattern-either:
+      - pattern: $DB.execute("..." + $X + ..., ...)
+      - pattern: $DB.execute("..." + $X + ...)
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: $DB.execute(f"...")
+      - pattern: $DB.execute("..." % $X, ...)
+      - pattern: $DB.execute("..." % $X)
+      - pattern: $DB.execute("...".format(...), ...)
+      - pattern: $DB.execute("...".format(...))
+
+  - id: py-os-command-shell
+    languages: [python]
+    severity: ERROR
+    message: Shell command built from non-literal input; pass an argument list without shell=True.
+    metadata:
+      cwe: ["CWE-78: OS Command Injection"]
+      owasp: ["A05:2025 - Injection"]
+      confidence: HIGH
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: subprocess.$F($CMD, ..., shell=True, ...)
+          - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+      - patterns:
+          - pattern: os.system($CMD)
+          - pattern-not: os.system("...")
+
+  - id: py-eval-exec-dynamic
+    languages: [python]
+    severity: ERROR
+    message: eval/exec on a non-literal value.
+    metadata:
+      cwe: ["CWE-95: Eval Injection"]
+      owasp: ["A05:2025 - Injection"]
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: exec($X)
+      - pattern-not: eval("...")
+      - pattern-not: exec("...")
+
+  - id: py-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Deserialising untrusted data with pickle or unsafe YAML can execute code.
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2025 - Software or Data Integrity Failures"]
+      confidence: HIGH
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: cPickle.loads(...)
+      - pattern: dill.loads(...)
+      - patterns:
+          - pattern: yaml.load(...)
+          - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+
+  - id: py-tls-verification-disabled
+    languages: [python]
+    severity: ERROR
+    message: TLS certificate verification disabled.
+    metadata:
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A07:2025 - Authentication Failures"]
+      confidence: HIGH
+    pattern-either:
+      - pattern: requests.$M(..., verify=False, ...)
+      - pattern: httpx.$M(..., verify=False, ...)
+
+  - id: py-flask-debug-enabled
+    languages: [python]
+    severity: WARNING
+    message: Flask debug mode exposes an interactive debugger.
+    metadata:
+      cwe: ["CWE-489: Active Debug Code"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      confidence: HIGH
+    pattern: $APP.run(..., debug=True, ...)
+
+  - id: py-weak-hash
+    languages: [python]
+    severity: WARNING
+    message: MD5/SHA-1 are not acceptable for security purposes.
+    metadata:
+      cwe: ["CWE-328: Use of Weak Hash"]
+      owasp: ["A04:2025 - Cryptographic Failures"]
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+
+  - id: py-jwt-signature-not-verified
+    languages: [python]
+    severity: ERROR
+    message: JWT decoded without verifying its signature.
+    metadata:
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      owasp: ["A04:2025 - Cryptographic Failures"]
+      confidence: HIGH
+    pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'
+
+  - id: py-ssrf-request-url
+    languages: [python]
+    severity: ERROR
+    message: Outbound HTTP request to a URL taken from the incoming request (SSRF).
+    metadata:
+      cwe: ["CWE-918: Server-Side Request Forgery"]
+      owasp: ["A01:2025 - Broken Access Control"]
+      confidence: MEDIUM
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: flask.request.$A[...]
+          - pattern: flask.request.$A.get(...)
+          - pattern: request.$A[...]
+          - pattern: request.$A.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$M($URL, ...)
+              - pattern: httpx.$M($URL, ...)
+              - pattern: urllib.request.urlopen($URL, ...)
+          - focus-metavariable: $URL
+
+  - id: py-path-from-request
+    languages: [python]
+    severity: ERROR
+    message: File path taken from the incoming request (path traversal).
+    metadata:
+      cwe: ["CWE-22: Path Traversal"]
+      owasp: ["A01:2025 - Broken Access Control"]
+      confidence: MEDIUM
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: request.$A[...]
+          - pattern: request.$A.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($P, ...)
+              - pattern: send_file($P, ...)
+          - focus-metavariable: $P
+
+  - id: py-log-injection
+    languages: [python]
+    severity: WARNING
+    message: Request data written to logs unsanitised (log injection / PII in logs).
+    metadata:
+      cwe: ["CWE-117: Improper Output Neutralization for Logs"]
+      owasp: ["A09:2025 - Security Logging and Alerting Failures"]
+      confidence: LOW
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: request.$A[...]
+          - pattern: request.$A.get(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: logging.$L(...)
+          - pattern: logger.$L(...)
+          - pattern: log.$L(...)
+
+  - id: py-swallowed-exception
+    languages: [python]
+    severity: WARNING
+    message: Exception swallowed silently; failures become invisible.
+    metadata:
+      cwe: ["CWE-703: Improper Check or Handling of Exceptional Conditions"]
+      owasp: ["A10:2025 - Mishandling of Exceptional Conditions"]
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except Exception:
+              pass

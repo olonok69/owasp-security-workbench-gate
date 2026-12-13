@@ -1,0 +1,21 @@
+# Configuration shared by the gate (security section) and the editor skills
+# (/assurance-review, /sec-review, /compliance-review). This copy is the gate's
+# own: CI scans this repository with it and must pass.
+version: 1
+project: owasp-security-workbench-gate
+
+security:
+  sets: [owasp_top10_2025, owasp_llm_2025]
+  tools:
+    opengrep: {}
+    noir: {}
+    gitleaks: {}
+    osv: {}
+  tolerances: {critical: 0, high: 0, medium: 5}
+  # The demo app is insecure on purpose; the gate's own code is what is judged here.
+  exclude: [examples/, tests/fixtures/, .venv/, runs/]
+  baseline: .security/baseline.json
+  strict: true
+
+# compliance:   read by /compliance-review (phase 3)
+#   regimes: [eu, uk, us]
