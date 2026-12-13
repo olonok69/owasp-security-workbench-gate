@@ -153,8 +153,11 @@ gave endpoints instead of `file:line` and read "nothing found" as a pass. With i
 per control, "Not verified" list, no `pass` outside tool mode. Not yet installed in document-parser-lambda
 (it has no `.claude/` there; skills live in `.cursor/skills/`, frontmatter `name`/`description` only). Its
 outbound gate has five checks plus "Document + sanitise"; `/assurance-review` slots before sanitise-diff and
-must also be added to `data/changes/WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5 (Juan's call). Next:
-`/compliance-review`.
+must also be added to `data/changes/WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5 (Juan's call). Tool mode verified 2026-12-13 with the four scanners
+installed: live scan of the demo fails exactly `EXPECTED_FAIL` and matches the fixture counts (15/5/0/3); the
+live self-scan passes (16 pass, 4 manual). Known gate gap seen there: the system-prompt credential rule carries
+LLM07 only, so LLM02 passes on the demo; tagging it LLM02 too would change `EXPECTED_FAIL` and the CI job.
+Next: `/compliance-review`.
 
 Write them in `.claude/skills/<name>/SKILL.md` **here** (reference copies, tested against
 `examples/vulnerable_app`), then install them in the ILS Lambda repo. Skill frontmatter: `name`,

@@ -1,7 +1,7 @@
 ---
 name: sec-review
 trigger: /sec-review
-version: 2026-12-13.2
+version: 2026-12-13.3
 description: >-
   Read-only security review tied to OWASP / ASVS / CWE / agentic control sets. Use when asked
   for a security review or "is this safe to ship" on a repo, folder or diff, before a commit
@@ -43,6 +43,9 @@ command -v appsec-gate opengrep noir gitleaks osv-scanner; uv run appsec-gate --
 | No scanner (the gate alone counts as nothing) | **Read mode** | Review the code control by control (below) |
 
 In tool mode, still read the code at each finding to confirm it and write the fix.
+If reading shows a weakness the gate did not report (or mapped to another control), add it to
+that control as a finding marked "(review)". It counts against the tolerance, so it can turn a
+gate `pass` into `fail`; review never turns `fail` into `pass`.
 
 ## 3. Read mode
 
@@ -79,6 +82,7 @@ Rules for the report:
 - One row per control in the selected sets, in catalogue order. Every row has a status.
 - A finding is `file:line`, severity (critical/high/medium/low) and one line of what is wrong.
   One finding may fail several controls (the gate maps it the same way); list it under each.
+  A dependency finding has no line: give the manifest file and `package@version`.
 - Verdict: `FAIL` if any control fails; else `NOT VERIFIED` if any is `not_evidenced`;
   `PASS` only when the gate reported pass. `manual` alone does not block, but is listed.
 - Every `not_evidenced` and `manual` control appears under "Not verified" with the reason.
