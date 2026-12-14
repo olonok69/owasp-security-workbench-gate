@@ -119,16 +119,31 @@ security:
     opengrep: {configs: [], exclude: []}
     noir: {passive_severity: medium}
     gitleaks: {history: false}
-    osv: {}
+    osv: {}             # or {lockfiles: [requirements.txt], no_resolve: true}
   tolerances: {critical: 0, high: 0, medium: 5}
-  exclude: [data/, .venv/]
+  exclude: [data/, "**/node_modules/"]
   baseline: .security/baseline.json
   strict: true
 ```
 
+`exclude` paths are anchored at the target root: `data/` drops `data/x` but not `src/app/data/x`.
+A leading `**/` matches at any depth. The defaults are `**/.git/`, `**/.venv/`, `**/venv/`,
+`**/node_modules/`, `data/` and `runs/`. Excluded findings are never silent: the console, the
+JSON (`excluded`) and the Markdown report count them per tool.
+
+`exclude` filters findings after the scan; it does not stop a scanner reading a folder. On large
+repositories (a multi-GB `.venv`, a `data/` folder) skip them before the scan: opengrep
+`exclude`, gitleaks `history: true` (committed history only), osv `lockfiles` (scan the named
+lockfiles instead of walking the tree) and `no_resolve: true` (no transitive resolution, which
+hangs on private `git+ssh` dependencies).
+
 ## Editor skills (Claude Code)
 
 Reference copies live in [`.claude/skills/`](.claude/skills), tested against the demo app.
+The same skills in Cursor's format, exactly as installed in other repos, are in
+[`examples/skills/cursor/`](examples/skills/cursor). Edit only `.claude/skills/`, then refresh the
+copies with `uv run python scripts/export_skills.py DEST [--format cursor]` (add `--check` to
+report drift; a test fails if `examples/skills/cursor` is stale).
 Both are read-only and propose fixes; neither reports `pass` for what it cannot evidence.
 
 | Skill | Reads | Does |

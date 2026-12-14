@@ -1,0 +1,50 @@
+# Digital Operational Resilience Act, Regulation (EU) 2022/2554.
+# Reused from safety-trust-engine src/safety_engine/compliance.py and
+# docs/REGULATORY_RESEARCH.md (@87cf885, compiled June 2026), which cite
+# https://eur-lex.europa.eu/eli/reg/2022/2554/oj . Not re-fetched here (sources: as
+# cited, 2026-12-13). In force 16 Jan 2023; fully applicable from 17 Jan 2025.
+pack: dora
+regime: eu
+framework: DORA
+instrument: Regulation (EU) 2022/2554
+source: https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+retrieved: "2026-12-13 (as cited by safety-trust-engine, compiled June 2026)"
+binding: statute
+requires: eu_financial_entity
+applies: EU financial entities and their critical ICT third-party providers.
+controls:
+  - id: DORA-24
+    ref: Art. 24-25
+    title: Digital operational resilience testing programme
+    label: Risk-based testing programme with vulnerability assessments and scenario-based testing of ICT tools; critical ICT tools tested at least annually; prompt remediation.
+    evidence: run
+    st: {regulation: DORA, ref: "Art. 24-25"}
+    gate: [A01, A02, A03, A05, A08]
+    signals:
+      fail:
+        - A failing gate / /sec-review control listed in `gate` (an unremediated vulnerability)
+      present:
+        - Security scan and adversarial test jobs in CI that block on breach
+    checklist:
+      - Programme covers this system; tests run at least annually; findings remediated
+
+  - id: DORA-26
+    ref: Art. 26-27
+    title: Threat-led penetration testing (TLPT)
+    label: Threat-led penetration testing simulating real threat actors against critical or important functions; production TLPT by intelligence-led independent testers at least every 3 years.
+    evidence: document
+    st: {regulation: DORA, ref: "Art. 26-27"}
+    checklist:
+      - Last TLPT date and scope include this system, or it is out of TLPT scope by decision
+
+  - id: DORA-28
+    ref: Art. 28
+    title: ICT third-party risk
+    label: The model provider (hosted model API) is an ICT third party, recorded and in scope of testing; on the register of arrangements.
+    evidence: document
+    st: {regulation: DORA, ref: "Art. 28"}
+    signals:
+      present:
+        - Provider and model id recorded in config or run artifacts (not only hard-coded in a call)
+    checklist:
+      - Provider is on the register of contractual arrangements

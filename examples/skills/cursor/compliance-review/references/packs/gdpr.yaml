@@ -1,0 +1,123 @@
+# EU General Data Protection Regulation, Regulation (EU) 2016/679.
+# Primary text: https://eur-lex.europa.eu/eli/reg/2016/679/oj (English OJ text; the
+# only consolidated version listed there is 04/05/2016). Retrieved 2026-12-13.
+# Labels paraphrase the quoted operative sentences; the quotes are kept in `text`.
+# Not in safety-trust-engine or graimatter_ML: new, verified against the primary text.
+pack: gdpr
+regime: eu
+framework: GDPR
+instrument: Regulation (EU) 2016/679
+source: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+retrieved: "2026-12-13"
+binding: statute
+applies: Controllers and processors of personal data in scope of Art. 2-3. Applies since 25 May 2018.
+controls:
+  - id: GDPR-5.1c
+    ref: Art. 5(1)(c)
+    title: Data minimisation
+    label: Personal data collected, stored, logged or sent to third parties (including model providers) is limited to what the purpose needs.
+    text: "adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed"
+    evidence: code
+    signals:
+      fail:
+        - Whole user records, free text or documents with personal data sent to an external model API where the purpose needs less
+        - Personal data fields collected or returned that no code path uses
+      present:
+        - Redaction or field selection before data leaves the service (prompts, logs, analytics)
+    checklist:
+      - Every field collected has a stated purpose
+      - Prompts to external models carry only the fields the task needs
+
+  - id: GDPR-5.1e
+    ref: Art. 5(1)(e)
+    title: Storage limitation
+    label: Personal data is kept in identifiable form no longer than necessary; retention is defined and enforced.
+    text: "kept in a form which permits identification of data subjects for no longer than is necessary"
+    evidence: code
+    signals:
+      fail:
+        - A retention setting that keeps personal data indefinitely by design (e.g. TTL disabled, "never expire")
+      present:
+        - TTL / lifecycle rules, scheduled deletion or anonymisation jobs, log retention settings
+    checklist:
+      - Retention period per data store and per log group
+      - Deletion or anonymisation runs, and is tested
+
+  - id: GDPR-32
+    ref: Art. 5(1)(f), 32(1)
+    title: Security of processing (integrity and confidentiality)
+    label: Appropriate technical measures protect personal data; includes no personal data in logs or error output, encryption, access control.
+    text: "implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk"
+    evidence: code
+    gate: [A01, A02, A04, A05, A07, A08, LLM02, LLM07]
+    signals:
+      fail:
+        - Personal data (names, emails, identifiers, document text) written to logs, traces or error responses
+        - A failing gate / /sec-review control listed in `gate` on code that handles personal data
+        - Personal data stored or sent without encryption in transit (e.g. TLS verification off)
+      present:
+        - Log redaction, encryption at rest and in transit, authenticated access to personal-data endpoints
+    checklist:
+      - (a) pseudonymisation and encryption of personal data
+      - (b) ongoing confidentiality, integrity, availability and resilience of processing systems
+      - (c) ability to restore availability and access to personal data in a timely manner
+      - (d) a process for regularly testing, assessing and evaluating the measures
+
+  - id: GDPR-22
+    ref: Art. 22(1), 22(3)
+    title: Automated individual decisions
+    label: Where a decision with legal or similarly significant effect is based solely on automated processing, the data subject can obtain human intervention, express a view and contest it.
+    text: "at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision"
+    evidence: code
+    requires: automated_decisions
+    applies_when: The system takes decisions about people (credit, hiring, eligibility, pricing, access) with no meaningful human involvement.
+    signals:
+      fail:
+        - A model or rule output that decides about a person and is applied with no review, appeal or override path
+      present:
+        - Human review queue, appeal / contest endpoint, override recorded with reviewer id
+    checklist:
+      - Which decisions are solely automated, and their effect on people
+      - Route to human intervention and to contest the decision
+
+  - id: GDPR-13.2f
+    ref: Art. 13(2)(f)
+    title: Information on automated decision-making
+    label: Data subjects are told about automated decision-making, the logic involved and its consequences.
+    text: "the existence of automated decision-making, including profiling, referred to in Article 22(1) and (4)"
+    evidence: document
+    requires: automated_decisions
+    applies_when: Same as GDPR-22.
+    checklist:
+      - Privacy notice describes the automated decision, its logic and consequences
+
+  - id: GDPR-25
+    ref: Art. 25(1)-(2)
+    title: Data protection by design and by default
+    label: Data-protection principles are built into the design; by default only the personal data needed for each purpose is processed.
+    text: "only personal data which are necessary for each specific purpose of the processing are processed"
+    evidence: document
+    checklist:
+      - Design record (DPIA or equivalent) names the measures, e.g. pseudonymisation
+      - Defaults are the most privacy-protective option (opt-in, minimal fields, short retention)
+
+  - id: GDPR-30
+    ref: Art. 30(1)
+    title: Records of processing activities
+    label: The controller keeps a record of processing activities.
+    text: "shall maintain a record of processing activities under its responsibility"
+    evidence: document
+    checklist:
+      - The processing done by this system is in the record (purposes, categories, recipients incl. model providers, retention, security measures)
+
+  - id: GDPR-33
+    ref: Art. 33(1)
+    title: Breach notification
+    label: A personal data breach is notified to the supervisory authority without undue delay, where feasible within 72 hours.
+    text: "not later than 72 hours after having become aware of it, notify the personal data breach to the supervisory authority"
+    evidence: document
+    signals:
+      present:
+        - Security events that could reveal a breach are logged and alerted (see A09)
+    checklist:
+      - Incident procedure covers this system and its 72-hour clock

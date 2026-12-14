@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from pathlib import Path
 
 from .catalog import Control, ControlSet
 from .models import SEVERITIES, Finding, ToolRun
@@ -45,6 +46,7 @@ class GateReport:
     tolerances: dict[str, int | None]
     strict: bool
     demo: bool = False
+    excluded: dict[str, int] = field(default_factory=dict)  # per tool, dropped by `exclude`
 
     @property
     def overall_pass(self) -> bool:
@@ -60,12 +62,37 @@ class GateReport:
         return None
 
 
-def _excluded(f: Finding, prefixes: list[str]) -> bool:
-    """True when any path segment sequence of the finding's file starts with an excluded prefix."""
-    path = "/" + f.file.replace("\\", "/").removeprefix("./")
-    for p in prefixes:
-        p = "/" + p.strip("/")
-        if path.endswith(p) or (p + "/") in path:
+def _relative(path: str, root: Path | None) -> str:
+    """The finding's path relative to the target root, as tools report it absolute or cwd-relative."""
+    path = path.replace("\\", "/")
+    if root is not None:
+        p = Path(path)
+        candidate = p if p.is_absolute() else Path.cwd() / p
+        try:
+            return candidate.resolve().relative_to(root.resolve()).as_posix()
+        except ValueError:
+            pass  # not under the root as given: assume the tool already reported it root-relative
+    while path.startswith("./"):
+        path = path[2:]
+    return path.lstrip("/") if root is None else path
+
+
+def _excluded(path: str, patterns: list[str], root: Path | None = None) -> bool:
+    """True when the path is under an excluded directory.
+
+    A pattern is anchored at the target root (``data/`` excludes ``data/x`` but not
+    ``src/data/x``); a leading ``**/`` matches at any depth (``**/node_modules/``).
+    Anchoring keeps the exclude list from silently hiding findings in nested folders.
+    """
+    rel = _relative(path, root)
+    segs = [s for s in rel.split("/") if s]
+    for pat in patterns:
+        anywhere = pat.startswith("**/")
+        want = [s for s in pat.removeprefix("**/").split("/") if s]
+        if not want:
+            continue
+        starts = range(len(segs) - len(want) + 1) if anywhere else (0,)
+        if any(segs[i:i + len(want)] == want for i in starts):
             return True
     return False
 
@@ -86,12 +113,22 @@ def evaluate(
     tolerances: dict[str, int | None],
     *,
     exclude: list[str] = (),  # type: ignore[assignment]
+    root: Path | None = None,
     baseline_keys: set[str] | None = None,
     strict: bool = True,
     demo: bool = False,
 ) -> GateReport:
     ran = {t.name for t in tools if t.ran}
-    findings = [f for t in tools if t.ran for f in t.findings if not _excluded(f, list(exclude))]
+    findings: list[Finding] = []
+    excluded: dict[str, int] = {}
+    for t in tools:
+        if not t.ran:
+            continue
+        for f in t.findings:
+            if _excluded(f.file, list(exclude), root):
+                excluded[t.name] = excluded.get(t.name, 0) + 1
+            else:
+                findings.append(f)
     baseline_keys = baseline_keys or set()
 
     verdicts: list[ControlVerdict] = []
@@ -130,4 +167,5 @@ def evaluate(
         tolerances=tolerances,
         strict=strict,
         demo=demo,
+        excluded=excluded,
     )

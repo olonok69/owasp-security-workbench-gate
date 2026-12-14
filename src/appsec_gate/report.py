@@ -53,6 +53,7 @@ def to_dict(r: GateReport) -> dict:
         ],
         "findings": [f.to_dict() for f in r.findings],
         "unmapped": [f.key for f in r.unmapped],
+        "excluded": dict(r.excluded),
     }
 
 
@@ -126,6 +127,11 @@ def write_markdown(r: GateReport, path: Path) -> None:
                    if v.status == "not_evidenced" else "manual review")
             note = f" {v.control.note}" if v.control.note else ""
             lines.append(f"- {v.control.ref} {v.control.title}: {why}.{note}")
+
+    if r.excluded:
+        lines += ["", "## Excluded by config", "",
+                  "Findings dropped by `exclude` (not judged): " + ", ".join(
+                      f"{t} {n}" for t, n in sorted(r.excluded.items())) + "."]
 
     if r.unmapped:
         lines += ["", "## Findings outside the selected sets", ""]

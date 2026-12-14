@@ -68,7 +68,17 @@ def run(target: Path, options: dict) -> ToolRun:
         binary = find_binary("osv-scanner", options)
     except ToolUnavailable as exc:
         return ToolRun(name=NAME, ran=False, error=str(exc))
-    argv = [binary, "scan", "source", "-r", "--format", "json", str(target)]
+    argv = [binary, "scan", "source", "--format", "json"]
+    lockfiles = options.get("lockfiles") or []
+    if lockfiles:
+        # Scan named lockfiles instead of walking the tree (large repos, .venv, data folders).
+        for lf in lockfiles:
+            argv += ["-L", str(target / lf)]
+    else:
+        argv += ["-r", str(target)]
+    if options.get("no_resolve"):
+        # Skip transitive resolution: it hangs on private dependencies (git+ssh) it cannot reach.
+        argv.append("--no-resolve")
     try:
         # exit 1 = vulnerabilities found; 128 = no packages found (nothing to scan).
         out = run_tool(argv, timeout=int(options.get("timeout", 600)), ok_codes=(0, 1, 128))

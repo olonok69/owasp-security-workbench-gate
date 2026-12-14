@@ -88,3 +88,35 @@ def test_missing_binary_is_not_ran(tmp_path):
 
     run = gitleaks.run(tmp_path, {"bin": "definitely-not-a-real-binary"})
     assert not run.ran and "not found" in run.error
+
+
+def test_osv_lockfiles_and_no_resolve_replace_the_recursive_walk(monkeypatch, tmp_path):
+    from appsec_gate.adapters import osv
+
+    seen = {}
+
+    def fake_run(argv, timeout, ok_codes):
+        seen["argv"] = argv
+        return '{"results": []}'
+
+    monkeypatch.setattr(osv, "find_binary", lambda name, opts: "osv-scanner")
+    monkeypatch.setattr(osv, "run_tool", fake_run)
+    monkeypatch.setattr(osv, "tool_version", lambda argv: "x")
+    r = osv.run(tmp_path, {"lockfiles": ["requirements.txt"], "no_resolve": True})
+    assert r.ran
+    argv = seen["argv"]
+    assert "-r" not in argv and str(tmp_path) not in argv
+    assert argv[argv.index("-L") + 1] == str(tmp_path / "requirements.txt")
+    assert "--no-resolve" in argv
+
+
+def test_osv_default_is_still_the_recursive_walk(monkeypatch, tmp_path):
+    from appsec_gate.adapters import osv
+
+    seen = {}
+    monkeypatch.setattr(osv, "find_binary", lambda name, opts: "osv-scanner")
+    monkeypatch.setattr(osv, "run_tool", lambda argv, timeout, ok_codes: seen.setdefault("a", argv) and "")
+    monkeypatch.setattr(osv, "tool_version", lambda argv: "x")
+    osv.run(tmp_path, {})
+    assert seen["a"][-2:] == ["-r", str(tmp_path)] or ("-r" in seen["a"] and str(tmp_path) in seen["a"])
+    assert "--no-resolve" not in seen["a"]

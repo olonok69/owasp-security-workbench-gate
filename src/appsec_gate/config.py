@@ -26,7 +26,8 @@ DEFAULT_TOLERANCES: dict[str, int | None] = {
     "info": None,
 }
 
-DEFAULT_EXCLUDE = (".git/", ".venv/", "venv/", "node_modules/", "data/", "runs/")
+# Anchored at the target root; "**/" matches at any depth (see evaluate._excluded).
+DEFAULT_EXCLUDE = ("**/.git/", "**/.venv/", "**/venv/", "**/node_modules/", "data/", "runs/")
 
 
 @dataclass

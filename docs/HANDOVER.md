@@ -14,30 +14,41 @@ Done (Juan commits and pushes):
 - Phase 3, skill 2: `/compliance-review` (`.claude/skills/compliance-review/`, version 2026-12-13.5; .5 = shared gate-run sets, uncommitted),
   nine regulatory packs in `references/packs/`, `compliance:` section in `security-compliance.yaml`,
   tests in `tests/test_compliance_packs.py`. Committed by Juan (18f4117). See §4 Phase 3.
-- Phase 3, skill 3: `/assurance-review` (`.claude/skills/assurance-review/`, version 2026-12-13.3),
+- Phase 3, skill 3: `/assurance-review` (`.claude/skills/assurance-review/`, version 2026-12-13.3), committed by Juan (7c507fd),
   tests in `tests/test_assurance_skill.py`. Reads `.security/decisions.yaml` (format chosen by Juan
   on 2026-12-13: option 1 "with a possibility to override the control"). See §4 Phase 3.
-  **Uncommitted at the end of session 3 unless Juan committed it.**
 - Scanners installed in `~/.local/bin` (run `export PATH="$HOME/.local/bin:$PATH"`). `uv run pytest -q`
-  56 passed; ruff clean.
+  67 passed; ruff clean.
 
 Order agreed with Juan: phase 3 (skills) before phase 2 items 2-5. The three Claude Code skills are
 done.
 
-**Next task: install the three skills in `document-parser-lambda`** (§4 Phase 3b). Notes:
-- It has no `.claude/`; its skills live in `.cursor/skills/<name>/SKILL.md` with `name` and
-  `description` frontmatter only (drop `trigger` / `version`, or keep `version` in the body).
-- Copy each skill with its `references/` (sec-review sets, compliance packs). Keep the copies in
-  step: add a drift check there, or a script here that re-copies.
-- Add `security-compliance.yaml` at its root (`exclude: [data/, .venv/]`; `compliance.profile` is
-  Juan's / the team's call: legal flags are never inferred).
-- Plug `/assurance-review` into its outbound gate (`.cursor/rules/02-gates-and-handoff.mdc`) before
-  `sanitise-diff`, and in `data/changes/WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5: Juan's call
-  (that repo's `data/` holds client documents: never read it into prompts, reports or examples).
-- Optional CI job (`pr-validate.yaml`, runner `ils-nonprod`) running `appsec-gate` tools-only.
-Then: publish to the six flavours of `vibe_coding_ml_engineer` (Claude files under
-`claude_code/ejemplos/`), then phase 2 items 2-5 (cheat sheets, LLM reviewer, workbench UI, code
-scanning / ZAP).
+**Phase 3b, step 1 done (2026-12-13, session 3), local only (nothing committed in that repo):**
+- `scripts/export_skills.py DEST [--format claude|cursor] [--check]` copies the three skills with their
+  references; `cursor` keeps only `name`/`description` frontmatter; `--check` reports drift.
+  Installed to `document-parser-lambda/.cursor/skills/` (cursor format; `.cursor/` is untracked there)
+  and `~/.claude/skills/` (claude format, like `day`/`evidence`). Re-export after every skill change
+  and run `--check` on both. The demo copy in this repo, `examples/skills/cursor/`, is the same
+  Cursor export (byte-identical to Lambda's); `tests/test_export_skills.py` fails if it is stale.
+- `document-parser-lambda/security-compliance.yaml` written (untracked): all nine packs; profile set by
+  Juan: `uk_fca_firm: true`, `us_banking_org: true`, `high_risk`/`gpai_systemic`/`eu_financial_entity`
+  false; `ai_system`/`generative_ai` true (openai SDK in `src/data_extractors/`). Pre-scan settings
+  needed there: gitleaks `history: true`, osv `lockfiles: [requirements.txt]` + `no_resolve: true`
+  (new adapter options: resolution hung on the private git+ssh dependency), opengrep
+  `exclude: [data, .tmp]`, noir `timeout: 900` (no exclude flag; ~4 min on the 5.6 GB `.venv`).
+- First live gate run there (372 s, all four tools ran): FAIL on A03/LLM03 (5 advisories: pillow and
+  sentence-transformers critical, lxml high, python-dotenv and requests medium) and A10 (9
+  `py-swallowed-exception`, medium, tolerance 5). A07/LLM02 hits are false positives: noir
+  `aws-access-key` on `src/settings.py:9-10` (values read from env), noir `openai-api-key` on a test
+  placeholder, gitleaks `generic-api-key` in history (`IfNoneMatch=` kwarg in a deleted test, commit
+  5842bb6). Record them in that repo's `.security/decisions.yaml` (override `not_applicable`, owner
+  named) or tune noir's passive secret rules. Juan / the team decide.
+- Not done (Juan chose "not yet"): wire `/assurance-review` into `02-gates-and-handoff.mdc` before
+  `sanitise-diff`, `WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5, after a first real ticket.
+
+**Next:** run `/assurance-review` there on a real ticket; then wire the outbound gate (Juan); then
+publish to the six flavours of `vibe_coding_ml_engineer` with `scripts/export_skills.py` (Claude files
+under `claude_code/ejemplos/`; other flavours need their own formats), then phase 2 items 2-5.
 
 Open items:
 - LLM02 gap (system-prompt credential rule tagged LLM07 only; fixing it changes `EXPECTED_FAIL`, the
@@ -51,20 +62,22 @@ Open items:
   survive line moves; two hits of one rule in one file share a key, so baselining one hides the
   other and the JSON per-control `findings` lists repeat keys (demo: `app.py:37`/`:90`,
   `:68`/`:87`, `:66`/`:85`). Counts are right. Fix would change the baseline format: Juan's call.
-- **Gate fail-open bug (found by the /assurance-review test, confirmed by reading the code):**
-  `_excluded` (`src/appsec_gate/evaluate.py:63-70`) matches an excluded segment at any depth
-  (`(p + "/") in path`), so the default `data/` exclude silently drops findings in e.g.
-  `src/app/data/db.py` of a scanned repo; excluded findings are also not counted in the report.
-  The docstring makes "anywhere" deliberate (useful for `node_modules/`). Fix = anchor at the
-  target root (perhaps keep "anywhere" for `node_modules/`, `.venv/`, `.git/`) + report excluded
-  counts per tool. Juan's call; tests first.
+- Fixed in session 3 (2026-12-13): `exclude` was matched at any depth, so the default `data/`
+  silently dropped findings in nested folders such as `src/app/data/`. Now patterns are anchored at
+  the target root (paths made relative to it first, since tools report absolute or cwd-relative
+  paths), `**/` matches at any depth (defaults `**/.git/`, `**/.venv/`, `**/venv/`,
+  `**/node_modules/`), and excluded findings are counted per tool (console, JSON `excluded`,
+  Markdown). Tests: `tests/test_exclude.py`. Live: self-scan passes from `.` and as an absolute
+  path from another cwd (excluded 28 = all raw); demo still fails exactly `EXPECTED_FAIL`.
 - Skill design notes (not fixed): no `personal_data` flag for GDPR packs (noise for tools without
   personal data); release gaps (no signing, SBOM, SECURITY.md) only show as non-blocking SSDF
-  `not_evidenced` rows; excluded findings are invisible in the gate report, so a skill cannot
-  confirm what `exclude` hid without a standalone scanner run.
+  `not_evidenced` rows; the gate counts excluded findings per tool but does not list them.
 - gitleaks `generic-api-key` trips on the `key` hash fields of any gate JSON written inside a
   scanned repo (`runs/` is gitignored and excluded, so no effect today); rename the field or add a
   gitleaks allowlist.
+- Gate report keeps tool paths as given (noir and osv report absolute paths); exclusion now
+  relativises them, but the report does not. Normalising stored paths would change finding keys
+  (baseline): decide with Juan.
 - Gate output nits seen by the skill tests: OSV findings carry absolute paths and line 0; noir paths
   start with `./`. Harmless, but the skills have to normalise them.
 - Gate finding noticed in tests: TLS `verify=False` maps to A07, not A04; the LLM01 rule flags
@@ -131,7 +144,7 @@ flavour in `vibe_coding_ml_engineer`.
 
 ```bash
 uv sync --extra dev
-uv run pytest -q                    # 56 tests
+uv run pytest -q                    # 67 tests
 uv run appsec-gate --demo           # recorded scans of examples/vulnerable_app, exits 1: 10/20 controls fail
 scripts/install-tools.sh            # opengrep 1.12.1, noir 1.6.0, gitleaks 8.28.0, osv-scanner 2.2.4 (sha256-pinned)
 uv run appsec-gate .                # live self-scan with security-compliance.yaml; must pass

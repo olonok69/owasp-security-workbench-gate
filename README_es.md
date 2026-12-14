@@ -40,6 +40,17 @@ ya generado), `--fail-under high=0 medium=10`, `--write-baseline` (bloquear solo
 hallazgos nuevos), `--lenient`, `--catalog-dir`. Detalle en el
 [README en inglés](README.md).
 
+Las rutas de `exclude` se anclan en la raíz del objetivo: `data/` descarta `data/x` pero no
+`src/app/data/x`. Un `**/` al principio vale a cualquier profundidad. Por defecto: `**/.git/`,
+`**/.venv/`, `**/venv/`, `**/node_modules/`, `data/` y `runs/`. Lo excluido nunca es silencioso:
+la consola, el JSON (`excluded`) y el informe Markdown lo cuentan por herramienta.
+
+`exclude` filtra hallazgos después del escaneo; no impide que un escáner lea una carpeta. En
+repositorios grandes (un `.venv` de varios GB, una carpeta `data/`) sáltalas antes: `exclude` de
+opengrep, `history: true` de gitleaks (solo historial confirmado), `lockfiles` de osv (escanea esos
+ficheros en vez de recorrer el árbol) y `no_resolve: true` (sin resolución transitiva, que se cuelga
+con dependencias privadas `git+ssh`).
+
 ## Estados de un control
 
 | Estado | Significado |
@@ -75,7 +86,10 @@ hallazgo, y hay que leer el hallazgo.
 ## Skills del editor (Claude Code)
 
 Las copias de referencia están en [`.claude/skills/`](.claude/skills), probadas contra la app
-de demo. Las dos son de solo lectura y proponen arreglos; ninguna da `pass` a lo que no puede
+de demo. Las mismas skills en formato Cursor, tal como se instalan en otros repos, están en
+[`examples/skills/cursor/`](examples/skills/cursor). Edita solo `.claude/skills/` y actualiza las
+copias con `uv run python scripts/export_skills.py DEST [--format cursor]` (`--check` informa de
+diferencias; un test falla si `examples/skills/cursor` está desactualizada). Las dos son de solo lectura y proponen arreglos; ninguna da `pass` a lo que no puede
 evidenciar. Leen el mismo `security-compliance.yaml` que el gate.
 
 | Skill | Lee | Hace |

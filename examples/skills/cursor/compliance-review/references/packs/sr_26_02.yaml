@@ -1,0 +1,63 @@
+# Revised interagency model risk management guidance, Federal Reserve SR 26-02 / OCC
+# Bulletin 2026-13 (17 April 2026), rescinding and replacing SR 11-7. Supervisory
+# expectation enforced through examination, not a statute. The April 2026 revision
+# explicitly excludes generative and agentic AI from formal scope; controls below apply
+# to such systems only by analogy.
+# Reused from safety-trust-engine compliance.py / docs/REGULATORY_RESEARCH.md (@87cf885,
+# compiled June 2026) and graimatter_ML demo/compliance_gate/controls.py (@efb7ede),
+# which cite https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf and
+# https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-13.html . Not
+# re-fetched (2026-12-13).
+pack: sr_26_02
+regime: us
+framework: Federal MRM (SR 26-02)
+instrument: Federal Reserve SR 26-02 / OCC Bulletin 2026-13
+source: https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf
+retrieved: "2026-12-13 (as cited by safety-trust-engine and graimatter_ML)"
+binding: supervisory
+requires: us_banking_org
+applies: US banking organisations supervised by the Federal Reserve or OCC, for models in scope (GenAI / agentic by analogy only).
+controls:
+  - id: SR-VAL
+    ref: SR 26-02 validation
+    title: Independent validation
+    label: Independent validation / effective challenge, including outcomes analysis via adversarial testing on data the developer never saw.
+    evidence: run
+    st: {regulation: Federal MRM, ref: "SR 26-02 validation"}
+    checklist:
+      - Validation is independent of the developers
+
+  - id: SR-MON
+    ref: SR 26-02 monitoring
+    title: Ongoing monitoring
+    label: Ongoing monitoring with a repeatable gate in CI and numeric tolerances.
+    evidence: code
+    st: {regulation: Federal MRM, ref: "SR 26-02 monitoring"}
+    signals:
+      fail:
+        - The gate job is non-blocking (continue-on-error, allow_failure) or tolerances are unset
+      present:
+        - A CI job running the gate / adversarial tests on each change, failing on breach
+    checklist:
+      - Monitoring results are reviewed
+
+  - id: SR-DOC
+    ref: SR 26-02 documentation
+    title: Model risk documentation
+    label: Model-risk file / decision package evidencing testing and remediation.
+    evidence: document
+    st: {regulation: Federal MRM, ref: "SR 26-02 documentation"}
+    checklist:
+      - Model inventory entry, model card and test evidence for this release
+
+  - id: SR-3P
+    ref: Third-party model
+    title: Third-party model in scope
+    label: The vendor / hosted model provider is recorded and in scope of testing; the model in use is the one that was approved.
+    evidence: code
+    st: {regulation: Federal MRM, ref: "Third-party model"}
+    signals:
+      present:
+        - Provider and pinned model version recorded in config / artifacts and matching the approved version
+    checklist:
+      - Approved model version recorded in the inventory

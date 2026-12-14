@@ -140,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     report = evaluate(target_label, sets, runs, cfg.tolerances, exclude=cfg.exclude,
+                      root=None if args.demo else target,
                       baseline_keys=_load_baseline(cfg.baseline), strict=cfg.strict,
                       demo=args.demo)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -161,6 +162,9 @@ def main(argv: list[str] | None = None) -> int:
     by = {s: sum(1 for v in report.verdicts if v.status == s) for s in
           ("pass", "fail", "not_evidenced", "manual")}
     print(f"\n{len(report.verdicts)} controls: " + ", ".join(f"{n} {s}" for s, n in by.items()))
+    if report.excluded:
+        print("Excluded by config (not judged): "
+              + ", ".join(f"{t} {n}" for t, n in sorted(report.excluded.items())))
     print(f"Artifacts: {base}.json / .md / .sarif")
     print(f"Overall: {'PASS' if report.overall_pass else 'FAIL'}")
     return 0 if report.overall_pass else 1
