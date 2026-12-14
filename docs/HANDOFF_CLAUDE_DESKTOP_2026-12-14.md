@@ -128,7 +128,7 @@ Code map (from `docs/HANDOVER.md` §3):
 | D1 | `uv run appsec-gate --demo` | The gate on recorded scans of the demo app, no tools needed | `20 controls: 5 pass, 11 fail, 0 not_evidenced, 4 manual`, `Overall: FAIL`, exit 1 |
 | D2 | `uv run appsec-gate .` (scanners installed) | The gate passes on its own code | `16 pass, 0 fail, 0 not_evidenced, 4 manual`, PASS |
 | D3 | `uv run appsec-gate --demo --sets owasp_top10_2025,cheatsheet:Secrets_Management` | Cheat-sheet controls are manual checklists | 44 controls, 35 manual |
-| D4 | `uv run --extra ui streamlit run ui/app.py`, then "Run appsec-gate" (demo ticked) | The workbench: verdict, control table, Noir inventory, report | Same numbers as D1 |
+| D4 | `uv run --extra ui streamlit run ui/app.py --server.address localhost`, then "Run appsec-gate" (demo ticked) | The workbench: verdict, control table, Noir inventory, report | Same numbers as D1 |
 | D5 | `uv run appsec-gate --demo --review` (needs `.env`, §8) | Advisory notes under "Reviewer (advisory)" | 3-4 notes, statuses unchanged |
 | D6 | ZAP on a running demo app copy (commands in `docs/HANDOVER.md` §4 item 5) | DAST seeded by Noir's OpenAPI | 8 alerts in about 80 s, all under tolerance |
 | D7 | `/assurance-review` in Claude Code on the demo app | One go/no-go | NO-GO, with blockers listed |

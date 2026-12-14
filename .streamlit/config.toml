@@ -1,0 +1,7 @@
+[server]
+# The workbench can scan any folder and send code to the LLM reviewer: never listen on the network.
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false

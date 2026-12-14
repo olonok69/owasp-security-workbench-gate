@@ -77,7 +77,7 @@ Una herramienta que prueba una brecha hace fallar el control al que mapea aunque
 herramienta que lo evidencia (una ejecución solo con ZAP que encuentra XSS reflejado falla A05); un
 control sin hallazgos sigue `not_evidenced`.
 
-**Workbench (opcional).** `uv run --extra ui streamlit run ui/app.py` abre una interfaz Streamlit
+**Workbench (opcional).** `uv run --extra ui streamlit run ui/app.py --server.address localhost` abre una interfaz Streamlit
 local sobre la misma CLI: eliges objetivo (o la demo), conjuntos (incluidos `cheatsheet:<Nombre>`),
 herramientas y la revisión consultiva, ejecutas el gate y lees el veredicto, la tabla de controles, el
 inventario de Noir, las notas del revisor y el informe completo. "Reports" reabre cualquier
