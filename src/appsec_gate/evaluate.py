@@ -146,7 +146,11 @@ def evaluate(
                 if v.breaches:
                     v.status = "fail"
             elif not c.evidenced_by(ran):
+                # its evidencing tool did not run, but another tool may still prove a breach
                 v = ControlVerdict(c, "not_evidenced", new, old)
+                v.breaches = _over_tolerance(v.counts, tolerances)
+                if v.breaches:
+                    v.status = "fail"
             else:
                 v = ControlVerdict(c, "pass", new, old)
                 v.breaches = _over_tolerance(v.counts, tolerances)

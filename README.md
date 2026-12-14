@@ -102,10 +102,33 @@ controls:
 | `gitleaks` | [gitleaks](https://github.com/gitleaks/gitleaks) | Secrets (CWE-798). The secret itself never reaches the report |
 | `osv` | [OSV-Scanner](https://github.com/google/osv-scanner) | Known-vulnerable dependencies (CWE-1395, A03 / LLM03) |
 | `sarif` | Anything that writes SARIF (CodeQL, Bandit, Trivy, commercial tools) | Generic ingest: CWE and OWASP codes from rule tags, severity from `security-severity` |
+| `zap` | [OWASP ZAP](https://www.zaproxy.org/) in Docker (`ghcr.io/zaproxy/zaproxy:stable`) | Passive DAST baseline of a **running** copy of the app (never production): spider + passive rules, no attacks. With `openapi_from_noir: true` Noir's route inventory (OpenAPI 3) seeds ZAP (`zap-api-scan.py -S`, safe mode). One finding per alert, CWE from ZAP. Off unless `url` is set |
 
 Changing vendor is a config change. A new tool is a module with `NAME` and
 `run(target, options) -> ToolRun` registered in `adapters/__init__.py`, or no
 code at all if it writes SARIF.
+
+ZAP needs a running instance; `url` is the address **as the container sees it**:
+
+```yaml
+security:
+  tools:
+    zap: {url: "http://127.0.0.1:5000", openapi_from_noir: true}       # Linux: --network host (default)
+    # Docker Desktop (Windows/WSL, macOS):
+    # zap: {url: "http://host.docker.internal:5000", openapi_from_noir: true,
+    #       docker_args: ["--add-host=host.docker.internal:host-gateway"]}
+```
+
+A tool that proves a breach fails the control it maps to even when the control's own evidencing tool did
+not run (a ZAP-only run with reflected XSS fails A05); a control with no finding stays `not_evidenced`.
+
+## Workbench UI (optional)
+
+`uv run --extra ui streamlit run ui/app.py` opens a local Streamlit workbench over the same CLI: pick a
+target (or the demo), control sets (including `cheatsheet:<Name>`), tools and the advisory review, run the
+gate, and read the verdict, the control table, the Noir inventory, the reviewer notes and the full
+report. "Reports" reopens any `runs/**/appsec-*.json`; "Control sets" browses every set with links to
+the source. Statuses come from the gate, never from the UI.
 
 ## LLM reviewer (optional, advisory)
 

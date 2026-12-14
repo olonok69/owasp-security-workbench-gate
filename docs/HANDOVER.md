@@ -3,7 +3,7 @@
 For the next Claude Code session working in this repository (WSL, `/mnt/d/repos3/owasp-security-workbench-gate`).
 Written 2026-12-13. Read it fully before changing anything; it is the only context you get.
 
-## 0. Start here (state on 2026-12-13, end of session 3)
+## 0. Start here (state on 2026-12-14, end of session 4)
 
 Done (Juan commits and pushes):
 - Phase 1: the gate (`appsec-gate`), 4 adapters + generic SARIF, demo, CI.
@@ -78,8 +78,18 @@ compliance; the check table's "5" was wrong and is corrected). Follow-ups:
   AICC-7 / A03); G5 is a misreading: the profile already takes `interacts_with_people`,
   `generates_content`, `automated_decisions`; Lambda's config just doesn't set them.
 
-**Next:** run `/assurance-review` in Lambda on a real ticket (a skills check after day start was handed
-to a Lambda session, 2026-12-14); then wire the outbound gate (Juan); then phase 2 items 2-5.
+**Session 4 (2026-12-14) closed Phase 2 items 2-5 and Phase 3b step 3:** cheat-sheet sets, LLM reviewer,
+workbench UI, SARIF upload and ZAP (details in §4); packs re-verified (open items below); skills published to
+the six course source repos (`/mnt/d/repos3/vibe_coding/{claude_code,codex,openclaw,cursor,copilot}_code_ml_engineer`
+or `_ml_engineer`, and `/mnt/d/repos3/pi_code_ml_engineer`: example folders + README entry, not committed);
+the Lambda outbound-gate wiring is a patch, `docs/LAMBDA_OUTBOUND_GATE_PATCH.md`, applied by Juan on the main
+desktop (it covers the kit source, the baseline needed first, and no `--review` there).
+
+**Next (Juan, main desktop):** commit/push the six source repos; on the Lambda machine pull, install
+(`uv tool install --editable '.[review]'`, scanners), export skills + `--check`, apply the patch with the
+team; re-run the known-answer check (per-tool time, trim noir if needed); fetch DORA and the AI Act
+amendment PDFs by browser for the last pack check. Then: documentation and slides (handoff to Claude
+Desktop: `docs/HANDOFF_CLAUDE_DESKTOP_2026-12-14.md`).
 
 Open items:
 - LLM02 gap closed 2026-12-14: `llm-secret-in-system-prompt` now carries LLM02 and LLM07. The opengrep
@@ -269,11 +279,19 @@ Then trim unused `rules` from the SARIF drivers (keeps fixtures small) and drop 
    provider (autouse guard in `tests/conftest.py`). Install with `uv tool install --editable '.[review]'`.
    Sending a client repo's code (Lambda) to a provider needs the team's approval first.
    Not built: bedrock / google / ollama, the crewai variant.
-4. **Workbench UI**: port the Streamlit app of `olonok69/OWASP-Security-Workbench-Crewai_ml` (`app.py`,
-   `src/`), replace its Code Review panel's free-form crew with: choose set, choose tools, run `appsec-gate`,
-   show the Markdown report and the Noir inventory. Keep the Top 10 / Cheat Sheet browsers.
+4. **Workbench UI: done (2026-12-14)**, written fresh rather than ported (the CrewAI app is not on this
+   machine and its crew is what was to be replaced). `ui/app.py` (Streamlit, extra `ui`) over
+   `src/appsec_gate/workbench.py` (no Streamlit import, unit-tested): run the gate (target or demo, sets incl.
+   `cheatsheet:*`, tools, `--review`), verdict + control table + Noir inventory + reviewer notes + full
+   report; "Reports" reopens `runs/**/appsec-*.json`; "Control sets" browses sets with source links. Tests
+   drive it with Streamlit's `AppTest` (skipped when the `ui` extra is absent, as in CI).
 5. Optional: upload the consolidated SARIF to GitHub code scanning (done 2026-12-14: the `self-scan` job uploads
-   `runs/self` on pushes to `main`, category `appsec-gate`; not on PRs); ZAP baseline fed by Noir's OpenAPI output (open).
+   `runs/self` on pushes to `main`, category `appsec-gate`; not on PRs); ZAP baseline fed by Noir's OpenAPI output
+   (done 2026-12-14: adapter `zap`, Docker `ghcr.io/zaproxy/zaproxy:stable`, passive only; `openapi_from_noir`
+   runs `noir -f oas3 -u <url>` then `zap-api-scan.py -S`. Live on the demo app (Flask on 127.0.0.1, no
+   debugger): 8 alerts in 81 s, CSP → A06, errors → A10, under tolerance. Docker Desktop needs
+   `host.docker.internal`, see README. Fixed with it: a breach proven by another tool now fails a
+   `not_evidenced` control (evaluate.py); before, a ZAP-only XSS left A05 `not_evidenced`.)
 
 ### Phase 3: skills (start with Claude Code)
 

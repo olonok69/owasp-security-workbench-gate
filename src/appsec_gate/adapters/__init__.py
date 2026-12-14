@@ -12,7 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from ..models import ToolRun
-from . import gitleaks, noir, opengrep, osv, sarif
+from . import gitleaks, noir, opengrep, osv, sarif, zap
 
 Runner = Callable[[Path, dict], ToolRun]
 
@@ -22,6 +22,7 @@ ADAPTERS: dict[str, Runner] = {
     gitleaks.NAME: gitleaks.run,
     osv.NAME: osv.run,
     sarif.NAME: sarif.run,
+    zap.NAME: zap.run,
 }
 
 
