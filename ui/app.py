@@ -1,6 +1,6 @@
 """appsec-gate workbench: run the gate, read its reports, browse the control sets.
 
-    uv run --extra ui streamlit run ui/app.py
+    uv run --extra ui streamlit run ui/app.py --server.address localhost
 
 A view over the same CLI that CI runs: statuses come from the gate, never from the UI.
 """

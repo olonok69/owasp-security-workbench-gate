@@ -124,7 +124,7 @@ not run (a ZAP-only run with reflected XSS fails A05); a control with no finding
 
 ## Workbench UI (optional)
 
-`uv run --extra ui streamlit run ui/app.py` opens a local Streamlit workbench over the same CLI: pick a
+`uv run --extra ui streamlit run ui/app.py --server.address localhost` opens a local Streamlit workbench over the same CLI: pick a
 target (or the demo), control sets (including `cheatsheet:<Name>`), tools and the advisory review, run the
 gate, and read the verdict, the control table, the Noir inventory, the reviewer notes and the full
 report. "Reports" reopens any `runs/**/appsec-*.json`; "Control sets" browses every set with links to
