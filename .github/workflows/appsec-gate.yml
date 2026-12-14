@@ -47,7 +47,7 @@ jobs:
           import json, pathlib
           payload = json.loads(next(pathlib.Path("runs/demo").glob("appsec-*.json")).read_text())
           failed = {c["id"] for c in payload["compliance"] if c["status"] == "fail"}
-          expected = {"A01", "A03", "A05", "A07", "A08",
+          expected = {"A01", "A03", "A05", "A07", "A08", "LLM02",
                       "LLM01", "LLM03", "LLM05", "LLM06", "LLM07"}
           assert failed == expected, sorted(failed ^ expected)
           print("::notice::Demo gate blocked as designed:", ", ".join(sorted(failed)))
@@ -61,6 +61,9 @@ jobs:
   # The gate scans its own repository with live tools and must pass.
   self-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write  # upload the gate's SARIF to GitHub code scanning
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -73,6 +76,13 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Gate on this repository
         run: uv run appsec-gate . --out runs/self
+      # Findings show in the Security tab. Not on pull requests: a fork's token cannot write.
+      - name: Upload SARIF to code scanning
+        if: always() && github.event_name != 'pull_request'
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: runs/self
+          category: appsec-gate
       - uses: actions/upload-artifact@v4
         if: always()
         with:

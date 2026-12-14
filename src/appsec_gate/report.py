@@ -54,6 +54,7 @@ def to_dict(r: GateReport) -> dict:
         "findings": [f.to_dict() for f in r.findings],
         "unmapped": [f.key for f in r.unmapped],
         "excluded": dict(r.excluded),
+        "review": r.review,
     }
 
 
@@ -132,6 +133,21 @@ def write_markdown(r: GateReport, path: Path) -> None:
         lines += ["", "## Excluded by config", "",
                   "Findings dropped by `exclude` (not judged): " + ", ".join(
                       f"{t} {n}" for t, n in sorted(r.excluded.items())) + "."]
+
+    if r.review is not None:
+        rv = r.review
+        lines += ["", "## Reviewer (advisory)", "",
+                  "Notes from an LLM about controls the scanners could not verify. Advice to read, not "
+                  "evidence: they change no status."]
+        if rv.get("error"):
+            lines += ["", f"Not run: {rv['error']}."]
+        else:
+            lines += ["", f"{rv['provider']}/{rv['model']}: {len(rv['files'])} files, {rv['chars']} chars, "
+                      f"{len(rv['controls'])} controls; {len(rv['notes'])} notes, {rv['dropped']} dropped "
+                      "(unknown control or file).", ""]
+            for n in rv["notes"]:
+                lines.append(f"- {n['control']} [{n['severity']}] `{n['file']}:{n['line']}` {n['issue']} "
+                             f"Fix: {n['fix']}")
 
     if r.unmapped:
         lines += ["", "## Findings outside the selected sets", ""]

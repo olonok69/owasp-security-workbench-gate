@@ -8,7 +8,7 @@ description: >-
 
 # /sec-review
 
-> Version 2026-12-14.1, exported from owasp-security-workbench-gate. Edit it there and re-export.
+> Version 2026-12-14.2, exported from owasp-security-workbench-gate. Edit it there and re-export.
 
 Security review focused by a control set (OWASP Top 10 2025, LLM Top 10 2025, Agentic Top 10
 2026, ASVS 5.0 L1/L2, CWE Top 25). Every finding is tied to a control; every control gets a
@@ -100,6 +100,9 @@ Rules for the report:
 - Large sets (ASVS L2, 253 controls): table rows only for `fail` and `not_evidenced`; manual
   controls with nothing found are counted in one line ("239 manual controls, checklist in
   references/sets/asvs_5_l2.yaml").
+- Cheat sheet sets (`cheatsheet:<Name>`, gate only): every control is manual. Read the sheet
+  section at the control's `ref` as context for the code under review, report a "(review)"
+  finding where the code contradicts a checklist item, and count the rest in one line.
 
 ## Common mistakes
 

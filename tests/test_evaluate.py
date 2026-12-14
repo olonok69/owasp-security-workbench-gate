@@ -3,7 +3,7 @@ from appsec_gate.config import DEFAULT_TOLERANCES, parse_tolerances
 from appsec_gate.evaluate import evaluate
 from appsec_gate.models import Finding, ToolRun
 
-EXPECTED_FAIL = {"A01", "A03", "A05", "A07", "A08",
+EXPECTED_FAIL = {"A01", "A03", "A05", "A07", "A08", "LLM02",
                  "LLM01", "LLM03", "LLM05", "LLM06", "LLM07"}
 
 

@@ -16,3 +16,16 @@ def demo_runs():
         gitleaks.run(Path("."), {"report": str(DEMO / "gitleaks.sarif")}),
         osv.run(Path("."), {"report": str(DEMO / "osv.json")}),
     ]
+
+
+@pytest.fixture(autouse=True)
+def no_live_llm(monkeypatch, tmp_path_factory):
+    """No test reads the real .env or reaches a model provider."""
+    from appsec_gate import reviewer
+
+    monkeypatch.setattr(reviewer, "ENV_FILE", tmp_path_factory.mktemp("env") / "none.env")
+
+    def refuse(provider, model):
+        raise RuntimeError("tests never call a live model")
+
+    monkeypatch.setattr(reviewer, "make_llm", refuse)

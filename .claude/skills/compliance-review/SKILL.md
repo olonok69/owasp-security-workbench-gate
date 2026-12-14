@@ -1,10 +1,10 @@
 ---
 name: compliance-review
 trigger: /compliance-review
-version: 2026-12-14.1
+version: 2026-12-14.2
 description: >-
   Read-only review of code-level evidence for regulatory obligations (EU AI Act, GDPR, DORA,
-  UK GDPR, UK AI Cyber Code, FCA PS21/3, NIST AI RMF, NIST SSDF, SR 26-02), control by control.
+  UK GDPR, UK AI Cyber Code, FCA PS21/3, NIST AI RMF, NIST SSDF, SR 26-2), control by control.
   Use when asked whether a repo, service or release is compliant, for a compliance report or
   release attestation, or when security-compliance.yaml has a compliance section.
 ---
@@ -114,7 +114,7 @@ passes: tolerances are the owner's choice.
 3 controls fail; 21 open (12 not evidenced, 9 manual).
 Not legal advice: technical evidence only, not a conformity or legal opinion.
 Packs: gdpr (statute), ai_act (statute), nist_ssdf (guidance), ... Profile: interacts_with_people
-(inferred, `app.py:66`); high_risk not stated. Evidence: st-*.json none; gate run (10 fail).
+(inferred, `app.py:66`); high_risk not stated. Evidence: st-*.json none; gate run (11 fail).
 
 | Control | Binding | Status | Findings (file:line) | Remediation |
 | --- | --- | --- | --- | --- |
@@ -154,7 +154,7 @@ Packs: gdpr (statute), ai_act (statute), nist_ssdf (guidance), ... Profile: inte
 | A verdict per regime ("GDPR: non-compliant") | One row per control, with status and `file:line` |
 | Citing a law, article or date from memory (CRA, CCPA, PSTI...) | Only pack controls get a status; anything else goes under "Outside the packs", unrated |
 | "Compliant" / `pass` because nothing bad was seen | Only an `st-*.json` gives `pass`; code review gives `fail` or `not_evidenced` |
-| Rating DORA / FCA / SR 26-02 rows for a firm not known to be in scope | One "not rated" line unless its flag is set; a UK bank is not `us_banking_org` |
+| Rating DORA / FCA / SR 26-2 rows for a firm not known to be in scope | One "not rated" line unless its flag is set; a UK bank is not `us_banking_org` |
 | A "compliant" headline because the user or auditor wants one | The line-2 summary; offer it as the quotable line |
 | Deciding the system is high-risk, or that it is not | Ask, or use `compliance.profile`; otherwise `manual` with "applies only if" |
 | Repeating the whole security review | Cite failing gate controls in one line; point to /sec-review |

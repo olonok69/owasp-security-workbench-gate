@@ -77,7 +77,28 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--demo", action="store_true",
                     help="evaluate recorded tool output for examples/vulnerable_app (no tools needed)")
     ap.add_argument("--list-sets", action="store_true", help="list available control sets")
+    ap.add_argument("--review", action="store_true",
+                    help="advisory LLM review of unverified controls; sends source to MODEL_PROVIDER")
     return ap
+
+
+def _review(report, root: Path, exclude) -> dict:
+    """Run the advisory reviewer; any failure is reported, never fatal to the gate."""
+    from . import reviewer
+
+    try:
+        reviewer.load_env()
+        provider, model = reviewer.provider_from_env()
+        llm = reviewer.make_llm(provider, model)
+        result = reviewer.review(report, root, llm=llm, provider=provider, model=model,
+                                 exclude=exclude, log=print)
+    except Exception as exc:  # noqa: BLE001 (no provider, missing SDK, API error)
+        result = {"notes": [], "error": f"{type(exc).__name__}: {exc}"}
+    if result.get("error"):
+        print(f"Review: not run ({result['error']})")
+    else:
+        print(f"Review: {len(result['notes'])} advisory notes ({result['dropped']} dropped)")
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -147,6 +168,8 @@ def main(argv: list[str] | None = None) -> int:
                       root=None if args.demo else target,
                       baseline_keys=_load_baseline(cfg.baseline), strict=cfg.strict,
                       demo=args.demo)
+    if args.review:
+        report.review = _review(report, Path(target_label), cfg.exclude)
     args.out.mkdir(parents=True, exist_ok=True)
     base = args.out / report.run_id
     write_json(report, base.with_suffix(".json"))

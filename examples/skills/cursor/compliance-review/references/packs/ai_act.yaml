@@ -9,8 +9,13 @@
 # Application dates (Art. 113 as replaced by 2026/1744): high-risk Annex III 2 Dec 2027;
 # high-risk Annex I 2 Aug 2028; the Regulation otherwise from 2 Aug 2026; GPAI from
 # 2 Aug 2025. Art. 111(4) (new): systems placed on the market before 2 Aug 2026 comply
-# with Art. 50(2) by 2 Dec 2026. Art. 113 operative text was not read verbatim; the
-# general date is from Recital 179. Re-check dates before citing externally.
+# with Art. 50(2) by 2 Dec 2026. Art. 113 operative text was not read verbatim: EUR-Lex returns
+# empty pages to automated fetches (2026-12-14). The Commission's AI Act page
+# (https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai, updated 27 Nov
+# 2026; official but secondary) confirms: applicable 2 Aug 2026 "with some exceptions"; Annex III
+# high-risk "extended to 2 December 2027"; Annex I "until 2 August 2028"; the AI Omnibus
+# "entered into force on 27 July 2026". The Art. 111(4) date (2 Dec 2026) is still unconfirmed.
+# Re-check against the OJ text before citing externally.
 pack: ai_act
 regime: eu
 framework: EU AI Act
