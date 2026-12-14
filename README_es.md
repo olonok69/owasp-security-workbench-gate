@@ -88,8 +88,11 @@ hallazgo, y hay que leer el hallazgo.
 Las copias de referencia están en [`.claude/skills/`](.claude/skills), probadas contra la app
 de demo. Las mismas skills en formato Cursor, tal como se instalan en otros repos, están en
 [`examples/skills/cursor/`](examples/skills/cursor). Edita solo `.claude/skills/` y actualiza las
-copias con `uv run python scripts/export_skills.py DEST [--format cursor]` (`--check` informa de
-diferencias; un test falla si `examples/skills/cursor` está desactualizada). Las dos son de solo lectura y proponen arreglos; ninguna da `pass` a lo que no puede
+copias con `uv run python scripts/export_skills.py DEST [--format FMT]` (`--check` informa de
+diferencias; un test falla si `examples/skills/cursor` está desactualizada). `FMT` es `claude` (por
+defecto), `cursor`, `copilot`, `codex`, `openclaw` o `pi`: cada uno escribe el frontmatter de esa
+herramienta y reescribe las menciones entre skills a su forma de invocar (`$sec-review` en Codex y
+OpenClaw, `/skill:sec-review` en Pi). Las dos son de solo lectura y proponen arreglos; ninguna da `pass` a lo que no puede
 evidenciar. Leen el mismo `security-compliance.yaml` que el gate.
 
 | Skill | Lee | Hace |

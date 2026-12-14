@@ -1,10 +1,13 @@
 """Copy the editor skills (/sec-review, /compliance-review, /assurance-review) to another repo.
 
-    uv run python scripts/export_skills.py DEST [--format claude|cursor] [--check]
+    uv run python scripts/export_skills.py DEST [--format FMT] [--check]
 
 DEST is the skills folder of the target, e.g. ``../ILS_2/document-parser-lambda/.cursor/skills``.
-Each skill is copied with its ``references/``. ``--format cursor`` keeps only the ``name`` and
-``description`` frontmatter keys (Cursor's format) and moves ``version`` into the body.
+Each skill is copied with its ``references/``. FMT is ``claude`` (byte copy, default) or
+one of ``cursor``, ``copilot``, ``codex``, ``openclaw``, ``pi``: each writes that tool's frontmatter
+keys, notes the version in the body, and rewrites the skills' mentions of each other
+(``/sec-review``) to the tool's invocation (``$sec-review`` for Codex and OpenClaw,
+``/skill:sec-review`` for Pi).
 ``--check`` writes nothing and exits 1 if DEST differs from what an export would write
 (drift check for the copies).
 """
@@ -12,6 +15,7 @@ Each skill is copied with its ``references/``. ``--format cursor`` keeps only th
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -23,17 +27,36 @@ SKILLS = ("sec-review", "compliance-review", "assurance-review")
 SOURCE = ROOT / ".claude" / "skills"
 
 
+# How each tool invokes a skill; the skills mention each other as /sec-review etc.
+INVOKE = {"claude": "/", "cursor": "/", "copilot": "/", "codex": "$", "openclaw": "$", "pi": "/skill:"}
+_SKILL_REF = re.compile(r"(?<![\w./-])/(" + "|".join(SKILLS) + r")\b")
+OPENCLAW_META = '{"openclaw": {"requires": {"bins": ["git"]}}}'
+
+
 def render_skill_md(text: str, fmt: str) -> str:
     """The SKILL.md as it should look in the target format."""
     if fmt == "claude":
         return text
     _, front, body = text.split("---", 2)
     meta = yaml.safe_load(front)
-    desc = "\n".join("  " + line for line in textwrap.wrap(meta["description"], 96))
-    head = f"name: {meta['name']}\ndescription: >-\n{desc}\n"
-    note = (f"\n> Version {meta['version']}, exported from owasp-security-workbench-gate. "
+    prefix = INVOKE[fmt]
+
+    def invoke(s: str) -> str:
+        return _SKILL_REF.sub(lambda m: prefix + m.group(1), s)
+
+    name, version = meta["name"], meta["version"]
+    desc = "\n".join("  " + line for line in textwrap.wrap(invoke(meta["description"]), 96))
+    head = f"name: {name}\n"
+    if fmt in ("codex", "openclaw"):
+        head += f"trigger: {prefix}{name}\nversion: {version}\n"
+    head += f"description: >-\n{desc}\n"
+    if fmt == "pi":
+        head += f"version: {version}\n"
+    if fmt == "openclaw":
+        head += f"metadata: {OPENCLAW_META}\n"
+    note = (f"\n> Version {version}, exported from owasp-security-workbench-gate. "
             f"Edit it there and re-export.\n")
-    body = body.lstrip("\n")
+    body = invoke(body).lstrip("\n")
     title, _, rest = body.partition("\n")
     return f"---\n{head}---\n\n{title}\n{note}{rest}"
 
@@ -78,7 +101,7 @@ def export(dest: Path, fmt: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("dest", type=Path)
-    ap.add_argument("--format", choices=("claude", "cursor"), default="claude")
+    ap.add_argument("--format", choices=tuple(INVOKE), default="claude")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
     if args.check:
