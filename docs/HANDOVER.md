@@ -46,9 +46,20 @@ done.
 - Not done (Juan chose "not yet"): wire `/assurance-review` into `02-gates-and-handoff.mdc` before
   `sanitise-diff`, `WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5, after a first real ticket.
 
-**Next:** run `/assurance-review` there on a real ticket; then wire the outbound gate (Juan); then
-publish to the six flavours of `vibe_coding_ml_engineer` with `scripts/export_skills.py` (Claude files
-under `claude_code/ejemplos/`; other flavours need their own formats), then phase 2 items 2-5.
+**Phase 3b, step 3 done (2026-12-14, session 4):** `scripts/export_skills.py` gained the formats
+`copilot`, `codex`, `openclaw` and `pi` (frontmatter per tool; mentions of other skills rewritten to the
+tool's invocation, `$name` or `/skill:name`). The three skills are in each `vibe_coding_ml_engineer`
+volume's course example folder only (Juan's choice: not the live folders, not the methodology kit, whose
+revision 2026-12-06.3 is unchanged), with one index entry in that folder's README:
+`claude_code/ejemplos/skills-plugins/.claude/skills`, `codex_code_ml_engineer/examples/skills-plugins/.agents/skills`,
+`copilot_code_ml_engineer/examples/skills-plugins/.github/skills`, `cursor_code_ml_engineer/ejemplos/skills-plugins/.cursor/skills`,
+`openclaw_code_ml_engineer/examples/skills-plugins/skills` (outside OpenClaw's default paths: add it to
+`skills.load.extraDirs`; untested there) and `pi_code_ml_engineer/examples/skills-plugins/.pi/skills`.
+Those volumes are copies of the source repos `olonok69/<name>`: carry the change there or it is lost at
+the next refresh. Only Claude Code and Cursor have run these skills; the other four are format-checked only.
+
+**Next:** run `/assurance-review` in Lambda on a real ticket (a skills check after day start was handed
+to a Lambda session, 2026-12-14); then wire the outbound gate (Juan); then phase 2 items 2-5.
 
 Open items:
 - LLM02 gap (system-prompt credential rule tagged LLM07 only; fixing it changes `EXPECTED_FAIL`, the

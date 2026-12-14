@@ -142,8 +142,11 @@ hangs on private `git+ssh` dependencies).
 Reference copies live in [`.claude/skills/`](.claude/skills), tested against the demo app.
 The same skills in Cursor's format, exactly as installed in other repos, are in
 [`examples/skills/cursor/`](examples/skills/cursor). Edit only `.claude/skills/`, then refresh the
-copies with `uv run python scripts/export_skills.py DEST [--format cursor]` (add `--check` to
-report drift; a test fails if `examples/skills/cursor` is stale).
+copies with `uv run python scripts/export_skills.py DEST [--format FMT]` (add `--check` to
+report drift; a test fails if `examples/skills/cursor` is stale). `FMT` is `claude` (default),
+`cursor`, `copilot`, `codex`, `openclaw` or `pi`: each writes that tool's frontmatter and rewrites
+the skills' mentions of each other to its invocation (`$sec-review` in Codex and OpenClaw,
+`/skill:sec-review` in Pi).
 Both are read-only and propose fixes; neither reports `pass` for what it cannot evidence.
 
 | Skill | Reads | Does |

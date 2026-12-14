@@ -45,3 +45,30 @@ def test_check_detects_drift(tmp_path):
 def test_demo_cursor_copy_is_in_step():
     """examples/skills/cursor is the copy installed in other repos; re-export it after a skill edit."""
     assert ex.drift(ROOT / "examples" / "skills" / "cursor", "cursor") == []
+
+
+FLAVOURS = {
+    # fmt: (frontmatter keys, how a skill is invoked)
+    "codex": ({"name", "trigger", "version", "description"}, "$"),
+    "openclaw": ({"name", "trigger", "version", "description", "metadata"}, "$"),
+    "pi": ({"name", "description", "version"}, "/skill:"),
+    "copilot": ({"name", "description"}, "/"),
+}
+
+
+def test_flavour_formats_use_each_tools_keys_and_invocation(tmp_path):
+    for fmt, (keys, prefix) in FLAVOURS.items():
+        out = tmp_path / fmt
+        assert ex.main([str(out), "--format", fmt]) == 0
+        md = out / "assurance-review" / "SKILL.md"
+        front, text = _front(md), md.read_text(encoding="utf-8")
+        assert set(front) == keys, fmt
+        assert f"runs {prefix}sec-review and {prefix}compliance-review" in front["description"], fmt
+        assert "`../sec-review/SKILL.md`" in text, fmt  # relative paths are not invocations
+        if "trigger" in front:
+            assert front["trigger"] == f"{prefix}assurance-review"
+        if prefix != "/":
+            assert " /sec-review" not in text and "`/sec-review" not in text, fmt
+        assert (out / "compliance-review" / "references" / "packs" / "gdpr.yaml").is_file()
+    assert _front(tmp_path / "openclaw" / "sec-review" / "SKILL.md")["metadata"] == {
+        "openclaw": {"requires": {"bins": ["git"]}}}
