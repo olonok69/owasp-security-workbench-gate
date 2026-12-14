@@ -149,6 +149,11 @@ the skills' mentions of each other to its invocation (`$sec-review` in Codex and
 `/skill:sec-review` in Pi).
 Both are read-only and propose fixes; neither reports `pass` for what it cannot evidence.
 
+To use them on another repo, put the gate on `PATH` once per machine with
+`uv tool install --editable /path/to/owasp-security-workbench-gate`, or set `APPSEC_GATE` to the
+binary's path. `uv run appsec-gate` works only inside this repo. Without the gate, the skills fall back
+to partial or read mode and say so on the report's `Missing:` line.
+
 | Skill | Reads | Does |
 | --- | --- | --- |
 | `/assurance-review` | `security` + `compliance` + `.security/decisions.yaml` | Runs the two below on one target (one gate run) and gives a single GO / NO-GO: NO-GO while any control fails without a valid recorded decision. A GO always lists what was accepted, overridden and not verified |

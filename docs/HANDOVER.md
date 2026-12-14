@@ -58,6 +58,25 @@ revision 2026-12-06.3 is unchanged), with one index entry in that folder's READM
 Those volumes are copies of the source repos `olonok69/<name>`: carry the change there or it is lost at
 the next refresh. Only Claude Code and Cursor have run these skills; the other four are format-checked only.
 
+**Lambda skills check (2026-12-14, report in `docs/SKILLS_CHECK_2026-12-14.md`):** the skills worked
+and matched the known answers. `/assurance-review` gave NO-GO with 11 blockers (5 security + 6
+compliance; the check table's "5" was wrong and is corrected). Follow-ups:
+- D1 fixed: from another repo the gate was not found (`uv run` resolves the target's project), so
+  `/sec-review` fell to partial mode without saying why. Both skills (now 2026-12-14.1) look on
+  `PATH`, then `$APPSEC_GATE`, then `uv run`, and put "gate: not found (...)" in `Missing:`.
+  `tests/test_gate_lookup.py` runs the lookup line from a foreign cwd. Installed on Juan's WSL machine
+  with `uv tool install --editable .` (2026-12-14): `~/.local/bin/appsec-gate` tracks this checkout.
+  Other machines need the same install, or `APPSEC_GATE`.
+- D2 measured, not trimmed: tool entries carry `elapsed_s` (JSON, Markdown, console). The Lambda run
+  took 768 s against 372 s before; noir (`timeout: 900`) is the suspect. Trim noir's input once a
+  run shows the split.
+- Kept as learnings, no decision until a team adopts the skills (Juan, 2026-12-14): G2 (one false positive fans out to ~5 decisions: A07, LLM02, GDPR-32, UKGDPR-32,
+  SSDF-PW.7; inherit gate overrides in compliance rows, or document the fan-out); G3 (PR view of new
+  vs pre-existing: the gate already has `--write-baseline` / `baseline:`, the skills don't use it);
+  G4 (opengrep rule for `SentenceTransformer(...)` / `from_pretrained(...)` without `revision=`,
+  AICC-7 / A03); G5 is a misreading: the profile already takes `interacts_with_people`,
+  `generates_content`, `automated_decisions`; Lambda's config just doesn't set them.
+
 **Next:** run `/assurance-review` in Lambda on a real ticket (a skills check after day start was handed
 to a Lambda session, 2026-12-14); then wire the outbound gate (Juan); then phase 2 items 2-5.
 

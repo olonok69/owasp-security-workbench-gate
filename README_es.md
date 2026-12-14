@@ -95,6 +95,11 @@ herramienta y reescribe las menciones entre skills a su forma de invocar (`$sec-
 OpenClaw, `/skill:sec-review` en Pi). Las dos son de solo lectura y proponen arreglos; ninguna da `pass` a lo que no puede
 evidenciar. Leen el mismo `security-compliance.yaml` que el gate.
 
+Para usarlas en otro repo, pon el gate en el `PATH` una vez por máquina con
+`uv tool install --editable /ruta/a/owasp-security-workbench-gate`, o define `APPSEC_GATE` con la ruta
+del binario. `uv run appsec-gate` solo funciona dentro de este repo. Sin el gate, las skills pasan al
+modo parcial o de lectura y lo dicen en la línea `Missing:` del informe.
+
 | Skill | Lee | Hace |
 | --- | --- | --- |
 | `/assurance-review` | `security` + `compliance` + `.security/decisions.yaml` | Ejecuta las dos de abajo sobre el mismo objetivo (una sola ejecución del gate) y da un único GO / NO-GO: NO-GO mientras algún control falle sin una decisión registrada válida. Un GO siempre lista lo aceptado, lo anulado (override) y lo no verificado |

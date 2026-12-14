@@ -82,12 +82,12 @@ def write_markdown(r: GateReport, path: Path) -> None:
         "",
         "## Tools",
         "",
-        "| Tool | Ran | Findings | Note |",
-        "| --- | --- | --- | --- |",
+        "| Tool | Ran | Findings | Elapsed | Note |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for t in r.tools:
         lines.append(f"| {t.name} | {'yes' if t.ran else '**no**'} | {len(t.findings)} | "
-                     f"{t.error or t.version} |")
+                     f"{t.elapsed_s} s | {t.error or t.version} |")
     inv = r.inventory
     if inv:
         lines += ["", f"Attack surface (Noir): {inv['count']} endpoints, "
