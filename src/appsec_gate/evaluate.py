@@ -47,6 +47,7 @@ class GateReport:
     strict: bool
     demo: bool = False
     excluded: dict[str, int] = field(default_factory=dict)  # per tool, dropped by `exclude`
+    review: dict | None = None  # advisory LLM notes (--review); never changes a status
 
     @property
     def overall_pass(self) -> bool:

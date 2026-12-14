@@ -1,8 +1,9 @@
 # Digital Operational Resilience Act, Regulation (EU) 2022/2554.
 # Reused from safety-trust-engine src/safety_engine/compliance.py and
 # docs/REGULATORY_RESEARCH.md (@87cf885, compiled June 2026), which cite
-# https://eur-lex.europa.eu/eli/reg/2022/2554/oj . Not re-fetched here (sources: as
-# cited, 2026-12-13). In force 16 Jan 2023; fully applicable from 17 Jan 2025.
+# https://eur-lex.europa.eu/eli/reg/2022/2554/oj . Not re-fetched: EUR-Lex returned empty
+# pages to automated fetches on 2026-12-14 (HTML and PDF). Verify from a browser download
+# before citing externally (sources: as cited, 2026-12-13). In force 16 Jan 2023; fully applicable from 17 Jan 2025.
 pack: dora
 regime: eu
 framework: DORA

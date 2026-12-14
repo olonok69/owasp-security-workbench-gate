@@ -513,6 +513,7 @@
         "tags": [
          "CWE-200: Exposure of Sensitive Information",
          "MEDIUM CONFIDENCE",
+         "OWASP-LLM02:2025 - Sensitive Information Disclosure",
          "OWASP-LLM07:2025 - System Prompt Leakage",
          "security"
         ]

@@ -91,7 +91,8 @@ rules:
     message: The system prompt mentions credentials; assume the system prompt will leak.
     metadata:
       cwe: ["CWE-200: Exposure of Sensitive Information"]
-      owasp: ["LLM07:2025 - System Prompt Leakage"]
+      # A credential in a prompt is also sensitive information the model can disclose.
+      owasp: ["LLM07:2025 - System Prompt Leakage", "LLM02:2025 - Sensitive Information Disclosure"]
       confidence: MEDIUM
     patterns:
       - pattern: '{"role": "system", "content": $S}'

@@ -1,36 +1,41 @@
-# Revised interagency model risk management guidance, Federal Reserve SR 26-02 / OCC
-# Bulletin 2026-13 (17 April 2026), rescinding and replacing SR 11-7. Supervisory
-# expectation enforced through examination, not a statute. The April 2026 revision
-# explicitly excludes generative and agentic AI from formal scope; controls below apply
-# to such systems only by analogy.
-# Reused from safety-trust-engine compliance.py / docs/REGULATORY_RESEARCH.md (@87cf885,
-# compiled June 2026) and graimatter_ML demo/compliance_gate/controls.py (@efb7ede),
-# which cite https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf and
-# https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-13.html . Not
-# re-fetched (2026-12-13).
+# Revised Guidance on Model Risk Management: Federal Reserve SR 26-2 / OCC Bulletin 2026-13,
+# issued jointly by the Federal Reserve, OCC and FDIC on 17 April 2026. It "supersedes and
+# replaces SR letter 11-7" (and SR 21-8); OCC rescinds Bulletin 2011-12. Verified 2026-12-14
+# against https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm , its PDF and the
+# OCC attachment https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-13a.pdf .
+# Status (Sec. I): "This guidance does not set forth enforceable standards or prescriptive
+# requirements; accordingly, non-compliance with this guidance will not result in supervisory
+# criticism against a banking organization." Hence binding: guidance (earlier "supervisory,
+# enforced through examination" was wrong). Scope (fn. 3): "Generative AI and agentic AI models
+# are novel and rapidly evolving. As such, they are not within the scope of this guidance."
+# Controls below apply to such systems by analogy only. The Fed letter says it is most relevant
+# to banking organizations with over $30 billion in total assets. The official number is
+# "SR 26-2"; the pack id and the `st` refs keep "26-02" to match safety-trust-engine output.
 pack: sr_26_02
 regime: us
-framework: Federal MRM (SR 26-02)
-instrument: Federal Reserve SR 26-02 / OCC Bulletin 2026-13
-source: https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf
-retrieved: "2026-12-13 (as cited by safety-trust-engine and graimatter_ML)"
-binding: supervisory
+framework: Federal MRM (SR 26-2)
+instrument: Federal Reserve SR 26-2 / OCC Bulletin 2026-13
+source: https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm
+retrieved: "2026-12-14"
+binding: guidance
 requires: us_banking_org
-applies: US banking organisations supervised by the Federal Reserve or OCC, for models in scope (GenAI / agentic by analogy only).
+applies: US banking organisations supervised by the Federal Reserve, OCC or FDIC, for models in scope. Generative and agentic AI are out of scope; by analogy only.
 controls:
   - id: SR-VAL
-    ref: SR 26-02 validation
-    title: Independent validation
-    label: Independent validation / effective challenge, including outcomes analysis via adversarial testing on data the developer never saw.
+    ref: SR 26-2 Sec. III, V
+    title: Validation and effective challenge
+    label: Models are validated (conceptual soundness, outcomes analysis) and subject to effective challenge by objective experts with sufficient independence.
+    text: "Effective challenge is performed by individuals with the appropriate expertise to conduct a critical and objective challenge, sufficient independence to maintain objectivity, as well as the organizational standing and influence to effect any change."
     evidence: run
     st: {regulation: Federal MRM, ref: "SR 26-02 validation"}
     checklist:
       - Validation is independent of the developers
 
   - id: SR-MON
-    ref: SR 26-02 monitoring
+    ref: SR 26-2 Sec. V
     title: Ongoing monitoring
-    label: Ongoing monitoring with a repeatable gate in CI and numeric tolerances.
+    label: Ongoing monitoring of whether the model still performs as expected; here, a repeatable gate in CI with numeric tolerances.
+    text: "Ongoing model monitoring involves an evaluation of the extent to which a model is performing as expected given potential changes in products, exposures, activities, clients, data relevance, or market conditions."
     evidence: code
     st: {regulation: Federal MRM, ref: "SR 26-02 monitoring"}
     signals:
@@ -42,18 +47,20 @@ controls:
       - Monitoring results are reviewed
 
   - id: SR-DOC
-    ref: SR 26-02 documentation
+    ref: SR 26-2 Sec. VI
     title: Model risk documentation
-    label: Model-risk file / decision package evidencing testing and remediation.
+    label: Documentation adequate to support model risk management, including tracking recommendations, exceptions and remediation.
+    text: "documentation can help maximize the likelihood of continuity of operations, including supporting the tracking of recommendations, responses, and exceptions; it can also be used to more effectively help manage any model remediation efforts."
     evidence: document
     st: {regulation: Federal MRM, ref: "SR 26-02 documentation"}
     checklist:
       - Model inventory entry, model card and test evidence for this release
 
   - id: SR-3P
-    ref: Third-party model
-    title: Third-party model in scope
-    label: The vendor / hosted model provider is recorded and in scope of testing; the model in use is the one that was approved.
+    ref: SR 26-2 Sec. VII
+    title: Vendor and third-party models
+    label: Vendor and other third-party models are validated and monitored; here, the hosted model provider is recorded and the model in use is the approved one.
+    text: "An important element of model risk management is the validation of vendor products, either by internal or outside parties."
     evidence: code
     st: {regulation: Federal MRM, ref: "Third-party model"}
     signals:

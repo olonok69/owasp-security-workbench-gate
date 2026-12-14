@@ -13,6 +13,7 @@ person or the LLM reviewer works through for a manual control.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +23,7 @@ import yaml
 from .models import Finding, normalize_cwe
 
 BUILTIN_DIR = Path(__file__).parent / "sets"
+_SET_ID = re.compile(r"^set:[ \t]*(.+)$", re.M)
 
 
 @dataclass(frozen=True)
@@ -130,11 +132,12 @@ def load_set(path: Path) -> ControlSet:
 def discover(extra_dirs: Sequence[Path] = ()) -> dict[str, Path]:
     """Map set id -> YAML file. Later directories override built-ins with the same id."""
     found: dict[str, Path] = {}
-    for d in (BUILTIN_DIR, *extra_dirs):
+    for d in (BUILTIN_DIR, BUILTIN_DIR / "cheatsheets", *extra_dirs):
         for p in sorted(Path(d).glob("*.y*ml")):
-            data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-            if "set" in data:
-                found[data["set"]] = p
+            # Only the top-level `set:` id is needed; parsing every file in full is slow.
+            m = _SET_ID.search(p.read_text(encoding="utf-8"))
+            if m:
+                found[yaml.safe_load(m.group(1))] = p
     return found
 
 

@@ -73,7 +73,8 @@ compliance; the check table's "5" was wrong and is corrected). Follow-ups:
 - Kept as learnings, no decision until a team adopts the skills (Juan, 2026-12-14): G2 (one false positive fans out to ~5 decisions: A07, LLM02, GDPR-32, UKGDPR-32,
   SSDF-PW.7; inherit gate overrides in compliance rows, or document the fan-out); G3 (PR view of new
   vs pre-existing: the gate already has `--write-baseline` / `baseline:`, the skills don't use it);
-  G4 (opengrep rule for `SentenceTransformer(...)` / `from_pretrained(...)` without `revision=`,
+  G4 (the existing rule `llm-unpinned-model-revision` matches only `$M.from_pretrained("...")`, so
+  `SentenceTransformer("...")` without `revision=` is still missed;
   AICC-7 / A03); G5 is a misreading: the profile already takes `interacts_with_people`,
   `generates_content`, `automated_decisions`; Lambda's config just doesn't set them.
 
@@ -81,13 +82,25 @@ compliance; the check table's "5" was wrong and is corrected). Follow-ups:
 to a Lambda session, 2026-12-14); then wire the outbound gate (Juan); then phase 2 items 2-5.
 
 Open items:
-- LLM02 gap (system-prompt credential rule tagged LLM07 only; fixing it changes `EXPECTED_FAIL`, the
-  `demo-gate` job and fixtures).
+- LLM02 gap closed 2026-12-14: `llm-secret-in-system-prompt` now carries LLM02 and LLM07. The opengrep
+  fixture was regenerated (same 15 findings, new tag only). The demo fails 11 of 20 controls;
+  `EXPECTED_FAIL` and the `demo-gate` job include LLM02.
 - Unverified "LLM Top 10 for 2026" on genai.owasp.org.
-- Compliance packs not re-fetched from the primary text (reused as cited by safety-trust-engine,
-  compiled June 2026): `dora`, `fca_ps21_3`, `nist_ai_rmf`, `sr_26_02`. AI Act Art. 113 operative
-  text not read verbatim (dates from the Digital Omnibus 2026/1744 and Recital 179). UK S.I. 2026/82
-  reg. 5 (transitional) not read. Re-fetch before anything is cited externally.
+- Packs re-verified 2026-12-14 against the primary PDFs, with verbatim `text` added. Fixes:
+  - `nist_ai_rmf`: MEASURE 2.6 is about safety risk, not misuse; GOVERN 6.1 is about third-party
+    rights incl. IP, not "supplied models"; the 600-1 action is MS-2.7-007.
+  - `sr_26_02`: the official number is "SR 26-2" (Fed, OCC and FDIC, 17 Apr 2026; supersedes SR 11-7
+    and 21-8). It is non-binding ("non-compliance ... will not result in supervisory criticism"), so
+    `binding: guidance`, not "enforced through examination".
+  - `fca_ps21_3`: controls now cite SYSC 15A.5.3R, 15A.2.5R/2.9R and 15A.6.1R (made under FSMA
+    s. 137A); ids renamed `FCA-15A.5.3`, `FCA-15A.2.9`, `FCA-15A.6.1` ("6.2" matched nothing).
+  - `uk_gdpr`: S.I. 2026/82 reg. 5 read (a saving for decisions taken before 5 Feb 2026); the
+    "19.6.2025" note belonged to s.71, not s.80.
+  - `st` refs keep the old strings so they still match safety-trust-engine output.
+- Still unverified: `dora` and the AI Act Art. 113 / Art. 111(4) operative text. EUR-Lex returns
+  empty pages to automated fetches (HTML and PDF). The AI Act dates match the Commission's AI Act
+  page, but the Art. 111(4) date (2 Dec 2026) is not confirmed. Fix: Juan downloads the two OJ PDFs
+  in a browser and they are extracted locally.
 - Gate design side effect: `Finding.key` (`src/appsec_gate/models.py:73`) omits the line so baselines
   survive line moves; two hits of one rule in one file share a key, so baselining one hides the
   other and the JSON per-control `findings` lists repeat keys (demo: `app.py:37`/`:90`,
@@ -237,18 +250,30 @@ Then trim unused `rules` from the SARIF drivers (keeps fixtures small) and drop 
    console hides manual controls with no findings. Known noise: the retired ASVS CWE export is coarse
    (CWE-770 lands on V4.3.1 GraphQL). Unverified lead: genai.owasp.org's menu lists an "LLM Top 10 for
    2026"; check the primary text before adding an `owasp_llm_2026` set.
-2. **Cheat sheets** as a set family `cheatsheet:<Name>`: read the Markdown from the OWASP CheatSheetSeries
-   GitHub repo (no Firecrawl, no API key). Turn recommendations into `manual` checklist controls and pass the
-   sheet as context to the reviewer.
-3. **LLM reviewer adapter** (`reviewer`), advisory only. It can add findings and fill `manual` checklists, but it can
-   never turn a control into `pass`. Provider-agnostic `ai_provider` block in config (`openai`, `azure`,
-   `anthropic`, `bedrock`, `google`, `ollama`), the same pattern as `safety-trust-engine/src/safety_engine/providers.py`
-   or LiteLLM. Off by default in CI. A `crewai` variant may reuse the `security_engineer` crew of
-   `OWASP-Security-Workbench-Crewai_ml` for the demo only.
+2. **Cheat sheets: done (2026-12-14).** `scripts/build_cheatsheet_sets.py` turns OWASP CheatSheetSeries
+   Markdown (pinned commit `28f30c5c8134`, CC BY-SA 4.0, no API key) into sets `cheatsheet:<Name>` under
+   `src/appsec_gate/sets/cheatsheets/`: one `manual` control per `###` recommendation (or `##` without
+   subsections), bullets as checklist, `ref` = the section URL. 22 sheets: every sheet a built-in control
+   links, plus `LLM_Prompt_Injection_Prevention`. No CWE match (a finding fails the Top 10 control that
+   links the sheet, not every section). `catalog.discover()` now reads only the `set:` line (full YAML
+   parsing of 28 sets made the suite 5x slower). The reviewer (item 3) gets each control's `ref` as context.
+3. **LLM reviewer: done (2026-12-14)**, `appsec-gate --review` (`src/appsec_gate/reviewer.py`), opt-in, never
+   in CI. It sends the controls the scanners could not verify (manual / not_evidenced, max 40) and the target's
+   source (git-tracked files only; no `.env*`, no config-excluded path, no file gitleaks flagged; max 60k chars)
+   to `MODEL_PROVIDER` (`openai`, `azure`/`foundry`, `anthropic`), and lists its notes under "Reviewer
+   (advisory)". Notes change no status (stricter than the original plan, which let them add findings).
+   Notes naming an unknown control or file are dropped. Keys: the environment, else this repo's `.env`
+   (never the target's). Azure endpoint, key and deployment are taken as a pair: Juan's
+   `AZURE_OPENAI_ENDPOINT` host no longer resolves, so `AZURE_ENDPOINT` + `AZURE_API_KEY` +
+   `FOUNDRY_MODEL_DEPLOYMENT_NAME` (gpt-4.1) is used. Live demo check: 4 notes, 0 dropped. Tests never call a
+   provider (autouse guard in `tests/conftest.py`). Install with `uv tool install --editable '.[review]'`.
+   Sending a client repo's code (Lambda) to a provider needs the team's approval first.
+   Not built: bedrock / google / ollama, the crewai variant.
 4. **Workbench UI**: port the Streamlit app of `olonok69/OWASP-Security-Workbench-Crewai_ml` (`app.py`,
    `src/`), replace its Code Review panel's free-form crew with: choose set, choose tools, run `appsec-gate`,
    show the Markdown report and the Noir inventory. Keep the Top 10 / Cheat Sheet browsers.
-5. Optional: upload the consolidated SARIF to GitHub code scanning; ZAP baseline fed by Noir's OpenAPI output.
+5. Optional: upload the consolidated SARIF to GitHub code scanning (done 2026-12-14: the `self-scan` job uploads
+   `runs/self` on pushes to `main`, category `appsec-gate`; not on PRs); ZAP baseline fed by Noir's OpenAPI output (open).
 
 ### Phase 3: skills (start with Claude Code)
 
@@ -267,7 +292,7 @@ outbound gate has five checks plus "Document + sanitise"; `/assurance-review` sl
 must also be added to `data/changes/WORKING_DAY.md` §4 and its `CLAUDE.md` rule 5 (Juan's call). Tool mode verified 2026-12-13 with the four scanners
 installed: live scan of the demo fails exactly `EXPECTED_FAIL` and matches the fixture counts (15/5/0/3); the
 live self-scan passes (16 pass, 4 manual). Known gate gap seen there: the system-prompt credential rule carries
-LLM07 only, so LLM02 passes on the demo; tagging it LLM02 too would change `EXPECTED_FAIL` and the CI job.
+LLM07 only, so LLM02 passed on the demo (closed 2026-12-14: tagged LLM02 too, demo now fails 11).
 
 **`/compliance-review`: done (2026-12-13)**, `.claude/skills/compliance-review/` (SKILL.md +
 `references/packs/<pack>.yaml`, nine packs: `ai_act`, `gdpr`, `dora`, `uk_gdpr`, `ai_cyber_code`,

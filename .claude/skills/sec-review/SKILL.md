@@ -1,7 +1,7 @@
 ---
 name: sec-review
 trigger: /sec-review
-version: 2026-12-14.1
+version: 2026-12-14.2
 description: >-
   Read-only security review tied to OWASP / ASVS / CWE / agentic control sets. Use when asked
   for a security review or "is this safe to ship" on a repo, folder or diff, before a commit
@@ -100,6 +100,9 @@ Rules for the report:
 - Large sets (ASVS L2, 253 controls): table rows only for `fail` and `not_evidenced`; manual
   controls with nothing found are counted in one line ("239 manual controls, checklist in
   references/sets/asvs_5_l2.yaml").
+- Cheat sheet sets (`cheatsheet:<Name>`, gate only): every control is manual. Read the sheet
+  section at the control's `ref` as context for the code under review, report a "(review)"
+  finding where the code contradicts a checklist item, and count the rest in one line.
 
 ## Common mistakes
 

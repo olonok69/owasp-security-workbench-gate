@@ -10,3 +10,4 @@ dist/
 
 # Local-only demo credential (see examples/vulnerable_app/README.md); never commit it.
 examples/vulnerable_app/local_secrets.py
+.env

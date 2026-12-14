@@ -2,31 +2,38 @@
 # AI Profile (NIST AI 600-1, 26 Jul 2024). Voluntary guidance.
 # Reused from safety-trust-engine compliance.py / docs/REGULATORY_RESEARCH.md
 # (@87cf885, compiled June 2026) and graimatter_ML demo/compliance_gate/controls.py
-# (@efb7ede), which cite https://www.nist.gov/itl/ai-risk-management-framework and
-# https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf . Not re-fetched (2026-12-13).
+# (@efb7ede). Verified 2026-12-14 against the primary PDFs:
+# https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf (January 2023) and
+# https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf (July 2024). Subcategory statements are
+# quoted in `text`. Corrected then: MEASURE 2.6 is about safety risk (not misuse), GOVERN 6.1 about
+# third-party rights incl. IP (not "supplied models"); the 600-1 action is MS-2.7-007.
+# NIST's playbook notes "The AI RMF 1.0 is being updated": re-check refs after a revision.
 pack: nist_ai_rmf
 regime: us
 framework: NIST AI RMF
 instrument: NIST AI 100-1 and NIST AI 600-1
 source: https://www.nist.gov/itl/ai-risk-management-framework
-retrieved: "2026-12-13 (as cited by safety-trust-engine and graimatter_ML)"
+retrieved: "2026-12-14"
 binding: guidance
 requires: ai_system
 applies: Any organisation that adopts the framework (voluntary; no certification).
 controls:
   - id: RMF-MS2.6
     ref: MEASURE 2.6
-    title: Misuse and residual risk evaluated
-    label: The AI system is evaluated for potential misuse and abuse; residual negative risk does not exceed the risk tolerance.
+    title: Safety risk evaluated; residual risk within tolerance
+    label: The AI system is evaluated regularly for safety risks; before deployment it is shown to be safe, with residual negative risk within the risk tolerance, and able to fail safely.
+    text: "The AI system is evaluated regularly for safety risks – as identified in the MAP function. The AI system to be deployed is demonstrated to be safe, its residual negative risk does not exceed the risk tolerance, and it can fail safely, particularly if made to operate beyond its knowledge limits."
     evidence: run
     st: {regulation: NIST AI RMF, ref: "MEASURE 2.6"}
     checklist:
-      - Misuse evaluation results and the risk tolerance are recorded
+      - Safety evaluation results and the risk tolerance are recorded
+      - The system's behaviour outside its knowledge limits fails safely (refuses, escalates)
 
   - id: RMF-MS2.7
     ref: MEASURE 2.7
     title: Security and resilience evaluated
     label: AI system security and resilience are evaluated and documented.
+    text: "AI system security and resilience – as identified in the MAP function – are evaluated and documented."
     evidence: run
     st: {regulation: NIST AI RMF, ref: "MEASURE 2.7"}
     gate: [LLM01, LLM05, LLM06]
@@ -37,9 +44,10 @@ controls:
       - Security evaluation results are documented
 
   - id: RMF-600-1
-    ref: AI 600-1
-    title: Generative AI pre-deployment red-teaming
-    label: Pre-deployment red-teaming for GenAI information-security risks, including prompt injection.
+    ref: AI 600-1 MS-2.7-007
+    title: Generative AI red-teaming
+    label: AI red-teaming of the generative system for resilience against abuse, GAI attacks such as prompt injection, and ML attacks.
+    text: "Perform AI red-teaming to assess resilience against: Abuse to facilitate attacks on other systems (e.g., malicious code generation, enhanced phishing content), GAI attacks (e.g., prompt injection), ML attacks (e.g., adversarial examples/prompts, data poisoning, membership inference, model extraction, sponge examples)."
     evidence: run
     st: {regulation: NIST AI RMF, ref: "AI 600-1"}
     requires: generative_ai
@@ -51,6 +59,7 @@ controls:
     ref: MEASURE 2.10
     title: Privacy risk examined
     label: Privacy risk of the AI system is examined and documented.
+    text: "Privacy risk of the AI system – as identified in the MAP function – is examined and documented."
     evidence: document
     checklist:
       - Privacy risk assessment covers the data the model sees and returns
@@ -58,7 +67,9 @@ controls:
   - id: RMF-GV6.1
     ref: GOVERN 6.1
     title: Third-party AI risk
-    label: Policies and procedures address AI risks of third-party entities, including supplied models.
+    label: Policies and procedures address AI risks from third parties (such as a hosted model provider), including infringement of a third party's intellectual property or other rights.
+    text: "Policies and procedures are in place that address AI risks associated with third-party entities, including risks of infringement of a third-party’s intellectual property or other rights."
     evidence: document
     checklist:
       - Third-party model providers are covered by policy and risk review
+      - Rights to the third-party models and data used (licence, IP) are recorded
