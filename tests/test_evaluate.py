@@ -70,3 +70,14 @@ def test_unmapped_findings_are_kept():
     r = evaluate("t", catalog.load_sets(["owasp_llm_2025"]), [ToolRun("opengrep", True, [f])],
                  DEFAULT_TOLERANCES, strict=False)
     assert r.unmapped == [f]
+
+
+def test_breach_proven_by_another_tool_fails_a_not_evidenced_control():
+    """A05 is evidenced by opengrep; if only a DAST tool ran and found XSS over tolerance,
+    the control is a proven fail, not 'not evidenced'."""
+    f = Finding("zap", "zap-40012", "XSS", "high", "http://x/", 0, ("CWE-79",), ("dast",))
+    sets = catalog.load_sets(["owasp_top10_2025"])
+    r = evaluate("t", sets, [ToolRun("zap", True, [f])], DEFAULT_TOLERANCES, strict=False)
+    st = _status(r)
+    assert st["A05"] == "fail"
+    assert st["A01"] == "not_evidenced"  # no finding: still not evidenced, never pass

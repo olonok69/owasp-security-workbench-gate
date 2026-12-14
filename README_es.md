@@ -66,6 +66,24 @@ Opengrep (o Semgrep CE), OWASP Noir, gitleaks, OSV-Scanner y cualquier herramien
 que escriba SARIF. Cambiar de proveedor es cambiar la configuración; una
 herramienta nueva es un adaptador, o nada si ya emite SARIF.
 
+**ZAP (DAST pasivo, opcional).** El adaptador `zap` ejecuta OWASP ZAP en Docker contra una copia **en
+marcha** de la app (nunca producción): spider y reglas pasivas, sin ataques. Con
+`openapi_from_noir: true`, el inventario de rutas de Noir (OpenAPI 3) alimenta a ZAP
+(`zap-api-scan.py -S`, modo seguro). Una finding por alerta, con el CWE de ZAP. Apagado salvo que se
+configure `url`, que es la dirección **tal como la ve el contenedor**: en Linux
+`http://127.0.0.1:<puerto>` (red del host por defecto); con Docker Desktop (Windows/WSL, macOS)
+`http://host.docker.internal:<puerto>` y `docker_args: ["--add-host=host.docker.internal:host-gateway"]`.
+Una herramienta que prueba una brecha hace fallar el control al que mapea aunque no corriera la
+herramienta que lo evidencia (una ejecución solo con ZAP que encuentra XSS reflejado falla A05); un
+control sin hallazgos sigue `not_evidenced`.
+
+**Workbench (opcional).** `uv run --extra ui streamlit run ui/app.py` abre una interfaz Streamlit
+local sobre la misma CLI: eliges objetivo (o la demo), conjuntos (incluidos `cheatsheet:<Nombre>`),
+herramientas y la revisión consultiva, ejecutas el gate y lees el veredicto, la tabla de controles, el
+inventario de Noir, las notas del revisor y el informe completo. "Reports" reabre cualquier
+`runs/**/appsec-*.json`; "Control sets" recorre todos los conjuntos con enlace a la fuente. Los estados
+vienen del gate, nunca de la interfaz.
+
 ## Revisor LLM (opcional, consultivo)
 
 `appsec-gate --review` pregunta a un modelo por los controles que los escáneres no pudieron verificar
