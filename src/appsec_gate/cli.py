@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 from . import catalog, config
@@ -126,8 +127,11 @@ def main(argv: list[str] | None = None) -> int:
         opts = dict(opts)
         if name in reports:
             opts["report"] = reports[name]
+        start = time.monotonic()
         result = ADAPTERS[name](target, opts)
-        status = "ran" if result.ran else f"SKIPPED ({result.error})"
+        result.elapsed_s = round(time.monotonic() - start, 1)
+        status = (f"ran ({result.elapsed_s} s)" if result.ran
+                  else f"SKIPPED ({result.error}, {result.elapsed_s} s)")
         print(f"  [{name:9}] {status}: {len(result.findings)} findings")
         runs.append(result)
 

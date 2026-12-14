@@ -52,3 +52,14 @@ def test_baseline_roundtrip(tmp_path):
     assert main([*args, "--write-baseline"]) == 0
     assert (tmp_path / "base.json").is_file()
     assert main(args) == 0
+
+
+def test_each_tool_records_its_elapsed_time(tmp_path, capsys):
+    """Slow tools near their timeout must be visible: every tool entry carries elapsed_s."""
+    main(["--demo", "--out", str(tmp_path)])
+    payload = json.loads(next(tmp_path.glob("*.json")).read_text())
+    for t in payload["tools"]:
+        assert isinstance(t["elapsed_s"], float) and t["elapsed_s"] >= 0
+    md = next(tmp_path.glob("*.md")).read_text()
+    assert "elapsed" in md.lower()
+    assert "s)" in capsys.readouterr().out  # console: "[noir     ] ran (1.2 s): ..."

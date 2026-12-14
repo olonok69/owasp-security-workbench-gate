@@ -9,7 +9,7 @@ description: >-
 
 # /compliance-review
 
-> Version 2026-12-13.5, exported from owasp-security-workbench-gate. Edit it there and re-export.
+> Version 2026-12-14.1, exported from owasp-security-workbench-gate. Edit it there and re-export.
 
 Maps a codebase to regulatory controls and gives each control a status backed by `file:line`
 or by a run artifact. The controls are `references/packs/<pack>.yaml`: each has `ref`,
@@ -53,15 +53,23 @@ evidence. It does not edit code; it proposes fixes.
 ## 2. Evidence: look for artifacts first
 
 ```bash
-ls runs/st-*.json st-*.json 2>/dev/null; command -v appsec-gate opengrep noir gitleaks osv-scanner; uv run appsec-gate --help >/dev/null 2>&1 && echo "gate via uv"
+ls runs/st-*.json st-*.json 2>/dev/null; command -v opengrep noir gitleaks osv-scanner
+G=$(command -v appsec-gate || echo "${APPSEC_GATE:-}"); if [ -n "$G" ] && [ -x "$G" ]; then echo "gate: $G"; elif uv run appsec-gate --help >/dev/null 2>&1; then echo "gate: uv run appsec-gate"; else echo "gate: not found (not on PATH, APPSEC_GATE unset or not executable, not inside the gate's uv project)"; fi
 ```
+
+The gate is found on `PATH`, else at `$APPSEC_GATE` (the path to the binary), else by `uv run`, which
+works only inside the gate's own repo. Run it as `$G` below (`uv run appsec-gate` in the last case).
+If it is not found, put the `gate: not found (...)` text in the report's `Missing:` line, so the
+reader sees a lookup failure rather than a missing tool, and suggest
+`uv tool install --editable <path to owasp-security-workbench-gate>` (installs `appsec-gate` into
+`~/.local/bin`) or setting `APPSEC_GATE`. Do not install it yourself.
 
 - `st-*.json` (safety-trust-engine): a path the user gives (e.g. a downloaded CI artifact),
   else the newest found above; for each control with `st`, find the
   `compliance[]` entry with the same `regulation` and `ref` and use its `status`. Cite the file.
 - Security controls (`gate`): use the /sec-review or gate result from this session if there is
   one. Else, if the gate and at least one scanner are present, run
-  `appsec-gate <target> --sets owasp_top10_2025,owasp_llm_2025 --out "$(mktemp -d)"` (plus the
+  `$G <target> --sets owasp_top10_2025,owasp_llm_2025 --out "$(mktemp -d)"` (plus the
   config's `security.sets`) and read the JSON.
   Else read the code at the model and personal-data paths for those weaknesses. A failing gate
   control counts for a row only if one of its findings fits that row's `signals.fail`; it is

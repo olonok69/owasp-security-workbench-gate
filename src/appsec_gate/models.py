@@ -93,6 +93,7 @@ class ToolRun:
     error: str = ""
     inventory: dict | None = None  # e.g. Noir's endpoint map
     version: str = ""
+    elapsed_s: float = 0.0  # wall time of the run, set by the CLI
 
     def to_dict(self) -> dict:
         return {
@@ -100,6 +101,7 @@ class ToolRun:
             "ran": self.ran,
             "error": self.error,
             "version": self.version,
+            "elapsed_s": self.elapsed_s,
             "findings": len(self.findings),
             "inventory": self.inventory,
         }

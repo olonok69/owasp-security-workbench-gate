@@ -8,7 +8,7 @@ description: >-
 
 # /sec-review
 
-> Version 2026-12-13.4, exported from owasp-security-workbench-gate. Edit it there and re-export.
+> Version 2026-12-14.1, exported from owasp-security-workbench-gate. Edit it there and re-export.
 
 Security review focused by a control set (OWASP Top 10 2025, LLM Top 10 2025, Agentic Top 10
 2026, ASVS 5.0 L1/L2, CWE Top 25). Every finding is tied to a control; every control gets a
@@ -33,12 +33,20 @@ Advisory: it does not edit code. It proposes fixes; it writes a diff only when a
 Run this before reading any code, even when the user is in a hurry (it takes a second):
 
 ```bash
-command -v appsec-gate opengrep noir gitleaks osv-scanner; uv run appsec-gate --help >/dev/null 2>&1 && echo "gate via uv"
+command -v opengrep noir gitleaks osv-scanner
+G=$(command -v appsec-gate || echo "${APPSEC_GATE:-}"); if [ -n "$G" ] && [ -x "$G" ]; then echo "gate: $G"; elif uv run appsec-gate --help >/dev/null 2>&1; then echo "gate: uv run appsec-gate"; else echo "gate: not found (not on PATH, APPSEC_GATE unset or not executable, not inside the gate's uv project)"; fi
 ```
+
+The gate is found on `PATH`, else at `$APPSEC_GATE` (the path to the binary), else by `uv run`, which
+works only inside the gate's own repo. Run it as `$G` below (`uv run appsec-gate` in the last case).
+If it is not found, put the `gate: not found (...)` text in the report's `Missing:` line, so the
+reader sees a lookup failure rather than a missing tool, and suggest
+`uv tool install --editable <path to owasp-security-workbench-gate>` (installs `appsec-gate` into
+`~/.local/bin`) or setting `APPSEC_GATE`. Do not install it yourself.
 
 | Found | Mode | Do |
 | --- | --- | --- |
-| The gate and at least one scanner | **Tool mode** | `appsec-gate <target> --sets <sets> --out "$(mktemp -d)"` (keeps `runs/` out of the repo), then read the JSON it wrote. A control the gate marks `pass` or `fail` keeps that status. A control it marks `not_evidenced` gets read mode (below) |
+| The gate and at least one scanner | **Tool mode** | `$G <target> --sets <sets> --out "$(mktemp -d)"` (keeps `runs/` out of the repo), then read the JSON it wrote. A control the gate marks `pass` or `fail` keeps that status. A control it marks `not_evidenced` gets read mode (below) |
 | Scanners but no gate | **Partial** | Run the scanners present (SARIF/JSON), map findings by each control's `match` (CWE, OWASP code, rule id); read mode for the rest |
 | No scanner (the gate alone counts as nothing) | **Read mode** | Review the code control by control (below) |
 
